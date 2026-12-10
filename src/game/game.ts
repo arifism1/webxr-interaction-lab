@@ -135,6 +135,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
   let mode: Mode = 'classic';
   const rushSeed = Math.floor(Date.now() / 86400000); // the hot-station schedule changes daily
   let hotIdx = -1;
+  const tallyTime = new Map<number, number>(); // Rush: seconds a throw added, shown in its pop-up
   const stats = { maxCans: 0, bottleClears: 0, maxMult: 1, stations: new Set<number>() };
   const hotSign = neonSign('HOT x2', NEON.yellow, 1.1);
   hotSign.visible = false;
@@ -182,13 +183,15 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       const factor = mode === 'rush' && stationOfKind(kind) === hotIdx ? 2 : 1;
       const res = round.hit(kind as HitKind, throwId, factor);
       if (res && stationOfKind(kind) >= 0) stats.stations.add(stationOfKind(kind));
-      if (res?.timeBonus) popups.spawn(at.clone().add(new THREE.Vector3(0.25, 0.55, 0)), `+${res.timeBonus}s`, NEON.cyan, 0.16);
+
       if (res) {
         const key = tally.add(throwId, res, at, galleryClock);
         const cur = tally.current(key)!;
+        if (res.timeBonus) tallyTime.set(key, (tallyTime.get(key) ?? 0) + res.timeBonus);
+        const extra = tallyTime.get(key) ? ` · +${+tallyTime.get(key)!.toFixed(1)}s` : '';
         const main = (['bell', 'bullseye', 'bottle', 'target', 'can'] as HitKind[]).find((k) => cur.counts[k]) ?? 'can';
         // Small and above the target, so the topple itself stays visible.
-        popups.upsert(key, new THREE.Vector3(cur.at.x, Math.max(cur.at.y, 1.0) + 0.55, cur.at.z), `+${cur.points.toLocaleString()}`, KIND_COLOR[main], Math.min(0.42, 0.2 + cur.points / 6000), tallyLabel(cur));
+        popups.upsert(key, new THREE.Vector3(cur.at.x, Math.max(cur.at.y, 1.0) + 0.55, cur.at.z), `+${cur.points.toLocaleString()}`, KIND_COLOR[main], Math.min(0.42, 0.2 + cur.points / 6000), tallyLabel(cur) + extra);
         if (state === 'playing') { stats.maxCans = Math.max(stats.maxCans, cur.counts.can ?? 0); stats.maxMult = Math.max(stats.maxMult, round.multiplier); }
         if (cur.points >= 800 && cur.points - res.points < 800) shake.add(0.25);
         if (round.multiplier > before) { audio.play('combo', undefined, 1, 1 + round.multiplier * 0.15); ui.toast(`COMBO x${round.multiplier}`, 1.2); }
@@ -649,6 +652,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     round = new Round(mode === 'rush' ? RUSH_ROUND : DEFAULT_ROUND);
     Object.assign(stats, { maxCans: 0, bottleClears: 0, maxMult: 1, stations: new Set<number>() });
     hotIdx = -1;
+    tallyTime.clear();
     if (!benchScene) { audio.startMusic(); audio.startAmbience(); }
     ui.closeModals();
     ui.screen('play');

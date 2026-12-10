@@ -133,3 +133,9 @@ table.best tr.me td { color: var(--yellow); }
 #ui .toast { top: auto; bottom: 17%; }
 .logo-backdrop { height: 380px; }
 .touch .station { display: none; }
+#ui .hot { left: 22px; top: 96px; transform: none; font-size: 13px; }
+@media (max-height: 320px) {
+  .logo .a { font-size: 30px; } .logo .b { font-size: 20px; }
+  #b-tut, #b-how, #b-set, #b-best, #b-ach, #b-cred { display: none; }
+  #title .menu { bottom: 6%; }
+}

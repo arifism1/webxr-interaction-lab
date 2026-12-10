@@ -119,6 +119,7 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer, wo
     const sc = key.shadow.camera;
     sc.left = -6; sc.right = 6; sc.top = 6; sc.bottom = -4; sc.near = 1; sc.far = 18;
     key.shadow.bias = -0.0005;
+    key.shadow.normalBias = 0.03; // no acne stripes on the glossy floor at grazing angles
   }
   scene.add(key, key.target);
   const fillA = new THREE.PointLight(NEON.pink, 7, 10, 1.6);
