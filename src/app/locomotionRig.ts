@@ -48,6 +48,9 @@ export class LocomotionRig {
   private targetCoverage = 0;
   teleports = 0;
 
+  /** Where a teleport may land; the lab uses its room bounds, the game passes its own. */
+  isValid: (p: THREE.Vector3) => boolean = LocomotionRig.valid;
+
   constructor(scene: THREE.Scene, rig: THREE.Group, camera: THREE.Camera) {
     this.rig = rig;
     this.camera = camera;
@@ -91,7 +94,7 @@ export class LocomotionRig {
     }
     arr.needsUpdate = true;
     this.arc.geometry.setDrawRange(0, n);
-    const ok = landing !== null && LocomotionRig.valid(landing);
+    const ok = landing !== null && this.isValid(landing);
     (this.arc.material as THREE.LineBasicMaterial).color.set(ok ? '#39c5cf' : '#f85149');
     this.arc.visible = true;
     this.marker.visible = ok;

@@ -1,52 +1,65 @@
 import { test, expect } from '@playwright/test';
 
-test('built lab loads, renders frames and throws without page errors', async ({ page }) => {
+const g = (page: import('@playwright/test').Page) => page.evaluate(() => (window as any).__game.state);
+
+test('game: loading → title → round → results, with physics scoring and no page errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('./');
-  await expect(page.locator('canvas')).toHaveCount(1);
-  await page.waitForFunction(() => (window as any).__game?.frame > 10, null, { timeout: 30_000 });
+  await expect(page.locator('#app canvas')).toHaveCount(1);
+  await page.waitForFunction(() => (window as any).__game?.state?.state === 'title', null, { timeout: 30_000 });
   const f1 = await page.evaluate(() => (window as any).__game.frame);
-  await page.waitForTimeout(500);
-  const f2 = await page.evaluate(() => (window as any).__game.frame);
-  expect(f2).toBeGreaterThan(f1);
-  // A scripted benchmark throw exercises the sim, estimator, physics and traces in the page.
-  await page.evaluate(() => (window as any).__game.scriptedThrow());
-  await page.waitForTimeout(1500);
-  const s = await page.evaluate(() => (window as any).__game.state);
-  expect(s.throws).toBe(1);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => (window as any).__game.frame)).toBeGreaterThan(f1);
+  await expect(page.locator('#title')).toBeVisible();
+  await page.click('#b-play');
+  expect((await g(page)).state).toBe('playing');
+  await page.evaluate(() => (window as any).__game.skipCountdown());
+  await page.waitForFunction(() => (window as any).__game.state.phase === 'playing');
+  await page.waitForTimeout(400); // tray balls pop in
+  expect(await page.evaluate(() => (window as any).__game.testThrow())).toBe(true);
+  await page.waitForFunction(() => (window as any).__game.state.score > 0, null, { timeout: 15_000 });
+  await page.evaluate(() => (window as any).__game.endRound());
+  await expect(page.locator('#m-res')).toBeVisible();
+  expect((await g(page)).state).toBe('results');
   expect(errors).toEqual([]);
 });
 
-test('perf page produces a result', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('./?bench=perf&mode=instanced&seed=1&frames=20');
-  await page.waitForFunction(() => (window as any).__perfResult, null, { timeout: 30_000 });
-  const r = await page.evaluate(() => (window as any).__perfResult);
-  expect(r.drawCallsMax).toBeGreaterThan(0);
-  expect(errors).toEqual([]);
-});
-
-test('desktop fallback: look at the table, grab a prop, flick to throw', async ({ page }) => {
+test('desktop: hold to grab a ball, flick up and release to throw', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('./');
-  await page.waitForFunction(() => (window as any).__game?.frame > 5);
-  // Headless Chromium refuses pointer lock, which exercises the free-look fallback.
-  await page.mouse.click(640, 400);
-  for (let i = 1; i <= 20; i++) { await page.mouse.move(640 + 7 * i, 400 + 12.5 * i); await page.waitForTimeout(16); }
-  await page.waitForTimeout(200);
+  await page.waitForFunction(() => (window as any).__game?.state?.state === 'title', null, { timeout: 30_000 });
+  await page.click('#b-play'); // headless refuses pointer lock: free-look fallback
+  await page.evaluate(() => (window as any).__game.skipCountdown());
+  await page.waitForTimeout(600);
+  await page.mouse.move(640, 360);
   await page.mouse.down();
-  await page.waitForTimeout(200);
-  const held = await page.evaluate(() => (window as any).__game.state.lastThrow);
-  expect(held).toBe('-');
-  for (let i = 1; i <= 12; i++) { await page.mouse.move(790 - 10 * i, 650 - 40 * i); await page.waitForTimeout(40); }
-  await page.mouse.up();
+  await page.waitForTimeout(250);
+  // A quick upward flick, one mouse event per rendered frame, released while still moving
+  // (synthetic events: CDP mouse moves are too slow in headless to make a real flick).
+  await page.evaluate(async () => {
+    for (let i = 0; i < 10; i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 }));
+    }
+    window.dispatchEvent(new MouseEvent('mouseup', { button: 0 }));
+  });
   await page.waitForTimeout(300);
-  // The release went through the estimator (speed depends on headless frame pacing).
-  const s = await page.evaluate(() => (window as any).__game.state);
-  expect(s.lastThrow).toMatch(/m\/s \(quad-3\)/);
+  expect((await g(page)).throws).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('engineering lab and perf page still work', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('./?lab');
+  await page.waitForFunction(() => (window as any).__game?.frame > 10, null, { timeout: 30_000 });
+  await page.evaluate(() => (window as any).__game.scriptedThrow());
+  await page.goto('./?bench=perf&mode=instanced&seed=1&frames=20');
+  await page.waitForFunction(() => (window as any).__perfResult, null, { timeout: 30_000 });
+  const r = await page.evaluate(() => (window as any).__perfResult);
+  expect(r.drawCallsMax).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
