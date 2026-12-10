@@ -5,16 +5,16 @@
   "cpu": "Apple M2",
   "cores": 8,
   "loadavg": [
-   3.203125,
-   3.81884765625,
-   3.83447265625
+   1.92041015625,
+   4.09619140625,
+   4.99365234375
   ],
-  "gitSha": "108a378",
+  "gitSha": "c5a2bca",
   "node": "v24.22.3",
   "platform": "darwin-arm64",
-  "startedAt": "2026-12-10T06:51:27.497Z"
+  "startedAt": "2026-12-10T09:23:20.267Z"
  },
- "elapsedMs": 446.65024999999997,
+ "elapsedMs": 441.32283300000006,
  "estimates": 120000,
  "config": {
   "seeds": [
@@ -70,7 +70,7 @@
    "missCmP90": 24.68551797436294,
    "hitRate": 0.68,
    "noReach": 0,
-   "nsPerEstimate": 745.9079999993897
+   "nsPerEstimate": 785.6560000001585
   },
   {
    "seed": 1,
@@ -88,7 +88,7 @@
    "missCmP90": 57.071017553273705,
    "hitRate": 0.092,
    "noReach": 0,
-   "nsPerEstimate": 463.82400000018663
+   "nsPerEstimate": 446.0199999998337
   },
   {
    "seed": 1,
@@ -106,7 +106,7 @@
    "missCmP90": 87.29659504854054,
    "hitRate": 0.056,
    "noReach": 0,
-   "nsPerEstimate": 418.05400000023843
+   "nsPerEstimate": 421.84800000009625
   },
   {
    "seed": 1,
@@ -124,7 +124,7 @@
    "missCmP90": 238.72294352228187,
    "hitRate": 0.026,
    "noReach": 0,
-   "nsPerEstimate": 659.682000000034
+   "nsPerEstimate": 652.3960000001539
   },
   {
    "seed": 1,
@@ -142,7 +142,7 @@
    "missCmP90": 58.704301955587255,
    "hitRate": 0.088,
    "noReach": 0,
-   "nsPerEstimate": 642.2419999995553
+   "nsPerEstimate": 644.5280000003218
   },
   {
    "seed": 1,
@@ -160,7 +160,7 @@
    "missCmP90": 91.7677224850881,
    "hitRate": 0.046,
    "noReach": 0,
-   "nsPerEstimate": 639.7780000003218
+   "nsPerEstimate": 615.0039999996893
   },
   {
    "seed": 1,
@@ -178,7 +178,7 @@
    "missCmP90": 214.8864817262909,
    "hitRate": 0.002,
    "noReach": 0,
-   "nsPerEstimate": 1366.024000000474
+   "nsPerEstimate": 886.2160000000769
   },
   {
    "seed": 1,
@@ -196,7 +196,7 @@
    "missCmP90": 23.449460102580023,
    "hitRate": 0.656,
    "noReach": 0,
-   "nsPerEstimate": 3440.0959999993884
+   "nsPerEstimate": 3130.787999999761
   },
   {
    "seed": 1,
@@ -214,7 +214,7 @@
    "missCmP90": 36.014246158337535,
    "hitRate": 0.404,
    "noReach": 0,
-   "nsPerEstimate": 3371.340000000061
+   "nsPerEstimate": 3166.1799999999116
   },
   {
    "seed": 1,
@@ -232,7 +232,7 @@
    "missCmP90": 113.22052740518711,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 3464.451999999878
+   "nsPerEstimate": 3537.1159999996835
   },
   {
    "seed": 1,
@@ -250,7 +250,7 @@
    "missCmP90": 31.977099571296787,
    "hitRate": 0.45,
    "noReach": 0,
-   "nsPerEstimate": 226.32999999950664
+   "nsPerEstimate": 214.84600000047698
   },
   {
    "seed": 1,
@@ -268,7 +268,7 @@
    "missCmP90": 58.43921820363542,
    "hitRate": 0.092,
    "noReach": 0,
-   "nsPerEstimate": 223.27199999915553
+   "nsPerEstimate": 226.41600000059708
   },
   {
    "seed": 1,
@@ -286,7 +286,7 @@
    "missCmP90": 88.55770221561538,
    "hitRate": 0.05,
    "noReach": 0,
-   "nsPerEstimate": 217.16399999951338
+   "nsPerEstimate": 776.2660000007038
   },
   {
    "seed": 1,
@@ -304,7 +304,7 @@
    "missCmP90": 239.83804488329153,
    "hitRate": 0.022,
    "noReach": 0,
-   "nsPerEstimate": 266.8840000001183
+   "nsPerEstimate": 263.3139999999228
   },
   {
    "seed": 1,
@@ -322,7 +322,7 @@
    "missCmP90": 59.61898900309321,
    "hitRate": 0.094,
    "noReach": 0,
-   "nsPerEstimate": 476.1119999998323
+   "nsPerEstimate": 416.16200000015743
   },
   {
    "seed": 1,
@@ -340,7 +340,7 @@
    "missCmP90": 91.95574159976138,
    "hitRate": 0.046,
    "noReach": 0,
-   "nsPerEstimate": 372.2200000004249
+   "nsPerEstimate": 615.9399999999677
   },
   {
    "seed": 1,
@@ -358,7 +358,7 @@
    "missCmP90": 216.91785500095767,
    "hitRate": 0.002,
    "noReach": 0,
-   "nsPerEstimate": 772.3700000004777
+   "nsPerEstimate": 450.16199999997883
   },
   {
    "seed": 1,
@@ -376,7 +376,7 @@
    "missCmP90": 28.693237144543048,
    "hitRate": 0.52,
    "noReach": 0,
-   "nsPerEstimate": 1258.1259999995502
+   "nsPerEstimate": 1351.4860000000222
   },
   {
    "seed": 1,
@@ -394,7 +394,7 @@
    "missCmP90": 37.053246584779565,
    "hitRate": 0.39,
    "noReach": 0,
-   "nsPerEstimate": 1361.564000000271
+   "nsPerEstimate": 1529.4080000001047
   },
   {
    "seed": 1,
@@ -412,7 +412,7 @@
    "missCmP90": 113.14552740078945,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1526.660000000166
+   "nsPerEstimate": 1506.317999999457
   },
   {
    "seed": 1,
@@ -430,7 +430,7 @@
    "missCmP90": 48.40934034966365,
    "hitRate": 0.222,
    "noReach": 0,
-   "nsPerEstimate": 180.58999999942685
+   "nsPerEstimate": 159.9099999992864
   },
   {
    "seed": 1,
@@ -448,7 +448,7 @@
    "missCmP90": 59.96409896140612,
    "hitRate": 0.088,
    "noReach": 0,
-   "nsPerEstimate": 158.26200000100314
+   "nsPerEstimate": 146.35199999997988
   },
   {
    "seed": 1,
@@ -466,7 +466,7 @@
    "missCmP90": 88.93417241461313,
    "hitRate": 0.046,
    "noReach": 0,
-   "nsPerEstimate": 158.73200000015754
+   "nsPerEstimate": 154.23799999899833
   },
   {
    "seed": 1,
@@ -484,7 +484,7 @@
    "missCmP90": 243.68058951823434,
    "hitRate": 0.02,
    "noReach": 0,
-   "nsPerEstimate": 185.2240000008009
+   "nsPerEstimate": 174.1999999999851
   },
   {
    "seed": 1,
@@ -502,7 +502,7 @@
    "missCmP90": 59.80327136802792,
    "hitRate": 0.092,
    "noReach": 0,
-   "nsPerEstimate": 234.68199999984907
+   "nsPerEstimate": 206.63999999993578
   },
   {
    "seed": 1,
@@ -520,7 +520,7 @@
    "missCmP90": 92.12139129588273,
    "hitRate": 0.046,
    "noReach": 0,
-   "nsPerEstimate": 224.4719999998204
+   "nsPerEstimate": 211.56800000016995
   },
   {
    "seed": 1,
@@ -538,7 +538,7 @@
    "missCmP90": 218.642198240831,
    "hitRate": 0.002,
    "noReach": 0,
-   "nsPerEstimate": 270.02400000026034
+   "nsPerEstimate": 255.7379999997232
   },
   {
    "seed": 1,
@@ -556,7 +556,7 @@
    "missCmP90": 39.66937475434305,
    "hitRate": 0.292,
    "noReach": 0,
-   "nsPerEstimate": 1148.101999999597
+   "nsPerEstimate": 954.835999999831
   },
   {
    "seed": 1,
@@ -574,7 +574,7 @@
    "missCmP90": 41.64119858861383,
    "hitRate": 0.316,
    "noReach": 0,
-   "nsPerEstimate": 1152.6040000006205
+   "nsPerEstimate": 1003.8040000005722
   },
   {
    "seed": 1,
@@ -592,7 +592,7 @@
    "missCmP90": 113.31052269750003,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1260.6839999995707
+   "nsPerEstimate": 1483.4220000002458
   },
   {
    "seed": 1,
@@ -610,7 +610,7 @@
    "missCmP90": 76.58260550197372,
    "hitRate": 0.098,
    "noReach": 0,
-   "nsPerEstimate": 257.6140000003312
+   "nsPerEstimate": 112.55399999964864
   },
   {
    "seed": 1,
@@ -628,7 +628,7 @@
    "missCmP90": 64.23468839545765,
    "hitRate": 0.086,
    "noReach": 0,
-   "nsPerEstimate": 146.6560000006904
+   "nsPerEstimate": 117.3399999995024
   },
   {
    "seed": 1,
@@ -646,7 +646,7 @@
    "missCmP90": 90.13039386032501,
    "hitRate": 0.048,
    "noReach": 0,
-   "nsPerEstimate": 156.0100000012889
+   "nsPerEstimate": 134.75199999970866
   },
   {
    "seed": 1,
@@ -664,7 +664,7 @@
    "missCmP90": 243.97144527167006,
    "hitRate": 0.02,
    "noReach": 0,
-   "nsPerEstimate": 182.800000000782
+   "nsPerEstimate": 143.2499999999672
   },
   {
    "seed": 1,
@@ -682,7 +682,7 @@
    "missCmP90": 62.16066701991322,
    "hitRate": 0.09,
    "noReach": 0,
-   "nsPerEstimate": 145.0139999998338
+   "nsPerEstimate": 101.33599999960641
   },
   {
    "seed": 1,
@@ -700,7 +700,7 @@
    "missCmP90": 93.1898551179341,
    "hitRate": 0.04,
    "noReach": 0,
-   "nsPerEstimate": 156.98000000071573
+   "nsPerEstimate": 116.82799999943082
   },
   {
    "seed": 1,
@@ -718,7 +718,7 @@
    "missCmP90": 222.6711146805527,
    "hitRate": 0.006,
    "noReach": 0,
-   "nsPerEstimate": 165.96200000077536
+   "nsPerEstimate": 125.42200000047043
   },
   {
    "seed": 1,
@@ -736,7 +736,7 @@
    "missCmP90": 60.234324280908716,
    "hitRate": 0.144,
    "noReach": 0,
-   "nsPerEstimate": 962.8339999999877
+   "nsPerEstimate": 920.3319999994068
   },
   {
    "seed": 1,
@@ -754,7 +754,7 @@
    "missCmP90": 49.94123246534083,
    "hitRate": 0.242,
    "noReach": 0,
-   "nsPerEstimate": 1009.7299999995383
+   "nsPerEstimate": 965.1680000006905
   },
   {
    "seed": 1,
@@ -772,7 +772,7 @@
    "missCmP90": 113.80562544583364,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1117.6519999999052
+   "nsPerEstimate": 1202.6200000003078
   },
   {
    "seed": 2,
@@ -790,7 +790,7 @@
    "missCmP90": 23.556516920711,
    "hitRate": 0.664,
    "noReach": 0,
-   "nsPerEstimate": 115.16399999862978
+   "nsPerEstimate": 112.5959999999974
   },
   {
    "seed": 2,
@@ -808,7 +808,7 @@
    "missCmP90": 60.62550773930872,
    "hitRate": 0.09,
    "noReach": 0,
-   "nsPerEstimate": 123.83599999969991
+   "nsPerEstimate": 116.57399999973106
   },
   {
    "seed": 2,
@@ -826,7 +826,7 @@
    "missCmP90": 96.57482173923384,
    "hitRate": 0.044,
    "noReach": 0,
-   "nsPerEstimate": 141.74599999961495
+   "nsPerEstimate": 137.4819999995236
   },
   {
    "seed": 2,
@@ -844,7 +844,7 @@
    "missCmP90": 229.11563080625587,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 160.52599999972054
+   "nsPerEstimate": 154.9080000001489
   },
   {
    "seed": 2,
@@ -862,7 +862,7 @@
    "missCmP90": 61.796974698624716,
    "hitRate": 0.088,
    "noReach": 0,
-   "nsPerEstimate": 123.74999999997385
+   "nsPerEstimate": 103.34199999965769
   },
   {
    "seed": 2,
@@ -880,7 +880,7 @@
    "missCmP90": 99.77414677477138,
    "hitRate": 0.03,
    "noReach": 0,
-   "nsPerEstimate": 270.5859999998664
+   "nsPerEstimate": 120.66399999969349
   },
   {
    "seed": 2,
@@ -898,7 +898,7 @@
    "missCmP90": 214.67655288897177,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 140.5660000006617
+   "nsPerEstimate": 126.42000000073604
   },
   {
    "seed": 2,
@@ -916,7 +916,7 @@
    "missCmP90": 24.135269355453172,
    "hitRate": 0.668,
    "noReach": 0,
-   "nsPerEstimate": 930.9059999991429
+   "nsPerEstimate": 923.4820000000939
   },
   {
    "seed": 2,
@@ -934,7 +934,7 @@
    "missCmP90": 35.430630437406336,
    "hitRate": 0.432,
    "noReach": 0,
-   "nsPerEstimate": 985.4200000004895
+   "nsPerEstimate": 971.4300000005119
   },
   {
    "seed": 2,
@@ -952,7 +952,7 @@
    "missCmP90": 110.56389352251938,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1097.3440000004741
+   "nsPerEstimate": 1354.3100000006802
   },
   {
    "seed": 2,
@@ -970,7 +970,7 @@
    "missCmP90": 30.23195085390384,
    "hitRate": 0.47,
    "noReach": 0,
-   "nsPerEstimate": 114.92799999933926
+   "nsPerEstimate": 115.98599999979442
   },
   {
    "seed": 2,
@@ -988,7 +988,7 @@
    "missCmP90": 60.802917950574034,
    "hitRate": 0.09,
    "noReach": 0,
-   "nsPerEstimate": 129.84400000061777
+   "nsPerEstimate": 124.76600000013718
   },
   {
    "seed": 2,
@@ -1006,7 +1006,7 @@
    "missCmP90": 95.47741244040438,
    "hitRate": 0.046,
    "noReach": 0,
-   "nsPerEstimate": 137.92599999965307
+   "nsPerEstimate": 131.4139999994962
   },
   {
    "seed": 2,
@@ -1024,7 +1024,7 @@
    "missCmP90": 230.7538734465229,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 159.4299999997026
+   "nsPerEstimate": 151.16200000022752
   },
   {
    "seed": 2,
@@ -1042,7 +1042,7 @@
    "missCmP90": 61.615363609892256,
    "hitRate": 0.088,
    "noReach": 0,
-   "nsPerEstimate": 130.4179999995665
+   "nsPerEstimate": 114.4219999991389
   },
   {
    "seed": 2,
@@ -1060,7 +1060,7 @@
    "missCmP90": 99.26879831005911,
    "hitRate": 0.028,
    "noReach": 0,
-   "nsPerEstimate": 127.99400000000217
+   "nsPerEstimate": 118.26400000001169
   },
   {
    "seed": 2,
@@ -1078,7 +1078,7 @@
    "missCmP90": 214.27909324125176,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 137.97599999969736
+   "nsPerEstimate": 132.6739999997823
   },
   {
    "seed": 2,
@@ -1096,7 +1096,7 @@
    "missCmP90": 28.32842487594767,
    "hitRate": 0.52,
    "noReach": 0,
-   "nsPerEstimate": 937.7660000000117
+   "nsPerEstimate": 1090.6640000000614
   },
   {
    "seed": 2,
@@ -1114,7 +1114,7 @@
    "missCmP90": 36.05889619714742,
    "hitRate": 0.408,
    "noReach": 0,
-   "nsPerEstimate": 1120.4839999995802
+   "nsPerEstimate": 963.5740000007355
   },
   {
    "seed": 2,
@@ -1132,7 +1132,7 @@
    "missCmP90": 110.54847810844176,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1097.2659999998207
+   "nsPerEstimate": 1322.5659999993131
   },
   {
    "seed": 2,
@@ -1150,7 +1150,7 @@
    "missCmP90": 47.49912083454503,
    "hitRate": 0.228,
    "noReach": 0,
-   "nsPerEstimate": 114.589999999681
+   "nsPerEstimate": 112.99600000035166
   },
   {
    "seed": 2,
@@ -1168,7 +1168,7 @@
    "missCmP90": 62.240402257377845,
    "hitRate": 0.086,
    "noReach": 0,
-   "nsPerEstimate": 125.08399999956174
+   "nsPerEstimate": 130.41199999992278
   },
   {
    "seed": 2,
@@ -1186,7 +1186,7 @@
    "missCmP90": 95.35920926634695,
    "hitRate": 0.04,
    "noReach": 0,
-   "nsPerEstimate": 142.50600000019728
+   "nsPerEstimate": 130.00400000044127
   },
   {
    "seed": 2,
@@ -1204,7 +1204,7 @@
    "missCmP90": 232.90536398607364,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 160.3880000000123
+   "nsPerEstimate": 150.7559999994905
   },
   {
    "seed": 2,
@@ -1222,7 +1222,7 @@
    "missCmP90": 62.053946034973805,
    "hitRate": 0.094,
    "noReach": 0,
-   "nsPerEstimate": 133.9800000008052
+   "nsPerEstimate": 117.06999999989985
   },
   {
    "seed": 2,
@@ -1240,7 +1240,7 @@
    "missCmP90": 99.05021472112027,
    "hitRate": 0.026,
    "noReach": 0,
-   "nsPerEstimate": 134.50200000005555
+   "nsPerEstimate": 124.25799999948713
   },
   {
    "seed": 2,
@@ -1258,7 +1258,7 @@
    "missCmP90": 212.95464358645845,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 138.10600000005118
+   "nsPerEstimate": 130.99400000004496
   },
   {
    "seed": 2,
@@ -1276,7 +1276,7 @@
    "missCmP90": 40.60631761426101,
    "hitRate": 0.276,
    "noReach": 0,
-   "nsPerEstimate": 1175.3200000008515
+   "nsPerEstimate": 929.6579999997921
   },
   {
    "seed": 2,
@@ -1294,7 +1294,7 @@
    "missCmP90": 41.112117228693066,
    "hitRate": 0.312,
    "noReach": 0,
-   "nsPerEstimate": 985.0139999995243
+   "nsPerEstimate": 965.9739999998498
   },
   {
    "seed": 2,
@@ -1312,7 +1312,7 @@
    "missCmP90": 110.36811645723614,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1098.8439999994168
+   "nsPerEstimate": 1074.9259999993797
   },
   {
    "seed": 2,
@@ -1330,7 +1330,7 @@
    "missCmP90": 73.83619928655355,
    "hitRate": 0.102,
    "noReach": 0,
-   "nsPerEstimate": 126.42599999986798
+   "nsPerEstimate": 114.32199999967519
   },
   {
    "seed": 2,
@@ -1348,7 +1348,7 @@
    "missCmP90": 65.21055530628617,
    "hitRate": 0.088,
    "noReach": 0,
-   "nsPerEstimate": 125.66199999940974
+   "nsPerEstimate": 133.58799999912307
   },
   {
    "seed": 2,
@@ -1366,7 +1366,7 @@
    "missCmP90": 95.9881082238643,
    "hitRate": 0.03,
    "noReach": 0,
-   "nsPerEstimate": 145.99800000127144
+   "nsPerEstimate": 135.23800000138039
   },
   {
    "seed": 2,
@@ -1384,7 +1384,7 @@
    "missCmP90": 233.8979039876949,
    "hitRate": 0.014,
    "noReach": 0,
-   "nsPerEstimate": 163.02800000033892
+   "nsPerEstimate": 151.23599999947223
   },
   {
    "seed": 2,
@@ -1402,7 +1402,7 @@
    "missCmP90": 63.921695516547864,
    "hitRate": 0.094,
    "noReach": 0,
-   "nsPerEstimate": 127.66800000019985
+   "nsPerEstimate": 122.16199999977643
   },
   {
    "seed": 2,
@@ -1420,7 +1420,7 @@
    "missCmP90": 99.40948468688306,
    "hitRate": 0.03,
    "noReach": 0,
-   "nsPerEstimate": 135.31600000044466
+   "nsPerEstimate": 113.7620000006912
   },
   {
    "seed": 2,
@@ -1438,7 +1438,7 @@
    "missCmP90": 215.10352622239765,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 138.08199999937293
+   "nsPerEstimate": 134.2639999996333
   },
   {
    "seed": 2,
@@ -1456,7 +1456,7 @@
    "missCmP90": 59.755969779023886,
    "hitRate": 0.122,
    "noReach": 0,
-   "nsPerEstimate": 1753.3620000007195
+   "nsPerEstimate": 951.2499999997335
   },
   {
    "seed": 2,
@@ -1474,7 +1474,7 @@
    "missCmP90": 47.01070090745357,
    "hitRate": 0.22,
    "noReach": 0,
-   "nsPerEstimate": 1159.1560000012462
+   "nsPerEstimate": 1229.6100000008328
   },
   {
    "seed": 2,
@@ -1492,7 +1492,7 @@
    "missCmP90": 111.80764297156584,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1154.672000000177
+   "nsPerEstimate": 1106.8959999997228
   },
   {
    "seed": 3,
@@ -1510,7 +1510,7 @@
    "missCmP90": 23.051373684256358,
    "hitRate": 0.638,
    "noReach": 0,
-   "nsPerEstimate": 128.00599999798163
+   "nsPerEstimate": 132.42400000012844
   },
   {
    "seed": 3,
@@ -1528,7 +1528,7 @@
    "missCmP90": 64.4049972132032,
    "hitRate": 0.104,
    "noReach": 0,
-   "nsPerEstimate": 135.23800000030002
+   "nsPerEstimate": 131.91800000095142
   },
   {
    "seed": 3,
@@ -1546,7 +1546,7 @@
    "missCmP90": 101.12337136082476,
    "hitRate": 0.06,
    "noReach": 0,
-   "nsPerEstimate": 139.57000000095877
+   "nsPerEstimate": 130.2419999967703
   },
   {
    "seed": 3,
@@ -1564,7 +1564,7 @@
    "missCmP90": 223.82855015005126,
    "hitRate": 0.014,
    "noReach": 0,
-   "nsPerEstimate": 162.2399999981781
+   "nsPerEstimate": 162.7580000013042
   },
   {
    "seed": 3,
@@ -1582,7 +1582,7 @@
    "missCmP90": 62.88646800852668,
    "hitRate": 0.096,
    "noReach": 0,
-   "nsPerEstimate": 133.17600000095857
+   "nsPerEstimate": 118.26000000087359
   },
   {
    "seed": 3,
@@ -1600,7 +1600,7 @@
    "missCmP90": 102.63146341688636,
    "hitRate": 0.054,
    "noReach": 0,
-   "nsPerEstimate": 128.93000000121947
+   "nsPerEstimate": 118.33199999966874
   },
   {
    "seed": 3,
@@ -1618,7 +1618,7 @@
    "missCmP90": 204.1245617685128,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 146.5799999996313
+   "nsPerEstimate": 133.651999998279
   },
   {
    "seed": 3,
@@ -1636,7 +1636,7 @@
    "missCmP90": 23.086785085953963,
    "hitRate": 0.668,
    "noReach": 0,
-   "nsPerEstimate": 1450.5600000007923
+   "nsPerEstimate": 1298.7200000001187
   },
   {
    "seed": 3,
@@ -1654,7 +1654,7 @@
    "missCmP90": 35.669968294737316,
    "hitRate": 0.43,
    "noReach": 0,
-   "nsPerEstimate": 1061.0119999996664
+   "nsPerEstimate": 1039.924000002203
   },
   {
    "seed": 3,
@@ -1672,7 +1672,7 @@
    "missCmP90": 110.21350264095868,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1352.6659999986375
+   "nsPerEstimate": 1160.1039999986824
   },
   {
    "seed": 3,
@@ -1690,7 +1690,7 @@
    "missCmP90": 30.696621491823066,
    "hitRate": 0.472,
    "noReach": 0,
-   "nsPerEstimate": 119.05199999898765
+   "nsPerEstimate": 116.25599999854352
   },
   {
    "seed": 3,
@@ -1708,7 +1708,7 @@
    "missCmP90": 64.32109870191961,
    "hitRate": 0.116,
    "noReach": 0,
-   "nsPerEstimate": 131.66999999964503
+   "nsPerEstimate": 129.33200000031817
   },
   {
    "seed": 3,
@@ -1726,7 +1726,7 @@
    "missCmP90": 101.17714413671217,
    "hitRate": 0.056,
    "noReach": 0,
-   "nsPerEstimate": 135.6840000009928
+   "nsPerEstimate": 130.66000000094454
   },
   {
    "seed": 3,
@@ -1744,7 +1744,7 @@
    "missCmP90": 225.38136208109614,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 158.3819999991646
+   "nsPerEstimate": 150.07399999831267
   },
   {
    "seed": 3,
@@ -1762,7 +1762,7 @@
    "missCmP90": 63.01872146069647,
    "hitRate": 0.102,
    "noReach": 0,
-   "nsPerEstimate": 129.4999999994393
+   "nsPerEstimate": 116.49000000113587
   },
   {
    "seed": 3,
@@ -1780,7 +1780,7 @@
    "missCmP90": 101.71094257309237,
    "hitRate": 0.06,
    "noReach": 0,
-   "nsPerEstimate": 124.58200000139689
+   "nsPerEstimate": 116.76600000078031
   },
   {
    "seed": 3,
@@ -1798,7 +1798,7 @@
    "missCmP90": 205.15309513188225,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 140.21999999818073
+   "nsPerEstimate": 131.5139999990158
   },
   {
    "seed": 3,
@@ -1816,7 +1816,7 @@
    "missCmP90": 27.59613164478203,
    "hitRate": 0.546,
    "noReach": 0,
-   "nsPerEstimate": 946.0080000021667
+   "nsPerEstimate": 936.3459999998435
   },
   {
    "seed": 3,
@@ -1834,7 +1834,7 @@
    "missCmP90": 36.236877774068404,
    "hitRate": 0.436,
    "noReach": 0,
-   "nsPerEstimate": 981.3880000015167
+   "nsPerEstimate": 973.2280000008594
   },
   {
    "seed": 3,
@@ -1852,7 +1852,7 @@
    "missCmP90": 110.67631544773894,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1111.360000000672
+   "nsPerEstimate": 1289.679999999637
   },
   {
    "seed": 3,
@@ -1870,7 +1870,7 @@
    "missCmP90": 46.77862550463965,
    "hitRate": 0.192,
    "noReach": 0,
-   "nsPerEstimate": 124.9220000016751
+   "nsPerEstimate": 123.1120000016973
   },
   {
    "seed": 3,
@@ -1888,7 +1888,7 @@
    "missCmP90": 63.47684978604765,
    "hitRate": 0.12,
    "noReach": 0,
-   "nsPerEstimate": 131.5799999986216
+   "nsPerEstimate": 131.50399999892736
   },
   {
    "seed": 3,
@@ -1906,7 +1906,7 @@
    "missCmP90": 100.83968249344694,
    "hitRate": 0.06,
    "noReach": 0,
-   "nsPerEstimate": 134.58399999979105
+   "nsPerEstimate": 134.24399999951248
   },
   {
    "seed": 3,
@@ -1924,7 +1924,7 @@
    "missCmP90": 225.90120970699274,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 160.2640000003249
+   "nsPerEstimate": 153.91200000090072
   },
   {
    "seed": 3,
@@ -1942,7 +1942,7 @@
    "missCmP90": 64.12597419320693,
    "hitRate": 0.114,
    "noReach": 0,
-   "nsPerEstimate": 129.74000000087972
+   "nsPerEstimate": 122.50799999810657
   },
   {
    "seed": 3,
@@ -1960,7 +1960,7 @@
    "missCmP90": 102.24402744557094,
    "hitRate": 0.062,
    "noReach": 0,
-   "nsPerEstimate": 124.75200000199071
+   "nsPerEstimate": 120.67200000024096
   },
   {
    "seed": 3,
@@ -1978,7 +1978,7 @@
    "missCmP90": 205.73334054886544,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 139.9819999980995
+   "nsPerEstimate": 136.41800000095859
   },
   {
    "seed": 3,
@@ -1996,7 +1996,7 @@
    "missCmP90": 38.775545594127436,
    "hitRate": 0.314,
    "noReach": 0,
-   "nsPerEstimate": 968.3960000012355
+   "nsPerEstimate": 1220.5760000002786
   },
   {
    "seed": 3,
@@ -2014,7 +2014,7 @@
    "missCmP90": 39.9684275816976,
    "hitRate": 0.352,
    "noReach": 0,
-   "nsPerEstimate": 1012.2660000009788
+   "nsPerEstimate": 998.092000000156
   },
   {
    "seed": 3,
@@ -2032,7 +2032,7 @@
    "missCmP90": 111.98909841657434,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1279.0720000003832
+   "nsPerEstimate": 1107.6539999987735
   },
   {
    "seed": 3,
@@ -2050,7 +2050,7 @@
    "missCmP90": 73.06023990789127,
    "hitRate": 0.096,
    "noReach": 0,
-   "nsPerEstimate": 122.33599999842713
+   "nsPerEstimate": 122.32600000129445
   },
   {
    "seed": 3,
@@ -2068,7 +2068,7 @@
    "missCmP90": 64.98379283233685,
    "hitRate": 0.122,
    "noReach": 0,
-   "nsPerEstimate": 135.57000000003023
+   "nsPerEstimate": 125.91800000097963
   },
   {
    "seed": 3,
@@ -2086,7 +2086,7 @@
    "missCmP90": 101.74306804828402,
    "hitRate": 0.052,
    "noReach": 0,
-   "nsPerEstimate": 145.41800000006367
+   "nsPerEstimate": 141.24799999854102
   },
   {
    "seed": 3,
@@ -2104,7 +2104,7 @@
    "missCmP90": 230.68237647048426,
    "hitRate": 0.01,
    "noReach": 0,
-   "nsPerEstimate": 159.67199999784032
+   "nsPerEstimate": 155.20999999978363
   },
   {
    "seed": 3,
@@ -2122,7 +2122,7 @@
    "missCmP90": 65.71086421320238,
    "hitRate": 0.124,
    "noReach": 0,
-   "nsPerEstimate": 132.99800000095314
+   "nsPerEstimate": 113.35200000178266
   },
   {
    "seed": 3,
@@ -2140,7 +2140,7 @@
    "missCmP90": 102.2946557989082,
    "hitRate": 0.058,
    "noReach": 0,
-   "nsPerEstimate": 129.25199999858773
+   "nsPerEstimate": 123.49999999992227
   },
   {
    "seed": 3,
@@ -2158,7 +2158,7 @@
    "missCmP90": 205.8203144465026,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 153.5040000001121
+   "nsPerEstimate": 132.99199999880824
   },
   {
    "seed": 3,
@@ -2176,7 +2176,7 @@
    "missCmP90": 56.07924568874263,
    "hitRate": 0.14,
    "noReach": 0,
-   "nsPerEstimate": 982.3960000021542
+   "nsPerEstimate": 933.2540000009433
   },
   {
    "seed": 3,
@@ -2194,7 +2194,7 @@
    "missCmP90": 47.272154154430126,
    "hitRate": 0.234,
    "noReach": 0,
-   "nsPerEstimate": 1229.403999998907
+   "nsPerEstimate": 1185.5660000013575
   },
   {
    "seed": 3,
@@ -2212,7 +2212,7 @@
    "missCmP90": 113.93604244648945,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1138.41399999933
+   "nsPerEstimate": 1089.0719999996463
   },
   {
    "seed": 101,
@@ -2230,7 +2230,7 @@
    "missCmP90": 22.948835700841634,
    "hitRate": 0.636,
    "noReach": 0,
-   "nsPerEstimate": 111.67800000032469
+   "nsPerEstimate": 114.92400000167909
   },
   {
    "seed": 101,
@@ -2248,7 +2248,7 @@
    "missCmP90": 61.09046561988606,
    "hitRate": 0.064,
    "noReach": 0,
-   "nsPerEstimate": 133.1720000005138
+   "nsPerEstimate": 126.09599999996188
   },
   {
    "seed": 101,
@@ -2266,7 +2266,7 @@
    "missCmP90": 95.14379882689337,
    "hitRate": 0.046,
    "noReach": 0,
-   "nsPerEstimate": 307.41200000147836
+   "nsPerEstimate": 148.8520000013977
   },
   {
    "seed": 101,
@@ -2284,7 +2284,7 @@
    "missCmP90": 261.6478271638203,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 158.76999999898084
+   "nsPerEstimate": 161.0799999987193
   },
   {
    "seed": 101,
@@ -2302,7 +2302,7 @@
    "missCmP90": 62.21724275988903,
    "hitRate": 0.064,
    "noReach": 0,
-   "nsPerEstimate": 128.08800000073057
+   "nsPerEstimate": 112.07000000001716
   },
   {
    "seed": 101,
@@ -2320,7 +2320,7 @@
    "missCmP90": 97.56699816301548,
    "hitRate": 0.034,
    "noReach": 0,
-   "nsPerEstimate": 130.8439999997977
+   "nsPerEstimate": 126.74000000083706
   },
   {
    "seed": 101,
@@ -2338,7 +2338,7 @@
    "missCmP90": 238.7106719365145,
    "hitRate": 0.018,
    "noReach": 0,
-   "nsPerEstimate": 140.1599999996964
+   "nsPerEstimate": 133.82800000067658
   },
   {
    "seed": 101,
@@ -2356,7 +2356,7 @@
    "missCmP90": 23.42407118508071,
    "hitRate": 0.622,
    "noReach": 0,
-   "nsPerEstimate": 1109.198000001243
+   "nsPerEstimate": 925.9999999991363
   },
   {
    "seed": 101,
@@ -2374,7 +2374,7 @@
    "missCmP90": 37.09118473902356,
    "hitRate": 0.424,
    "noReach": 0,
-   "nsPerEstimate": 980.5559999999798
+   "nsPerEstimate": 1321.5999999990772
   },
   {
    "seed": 101,
@@ -2392,7 +2392,7 @@
    "missCmP90": 114.61185692543339,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1093.5759999991888
+   "nsPerEstimate": 1098.8480000005438
   },
   {
    "seed": 101,
@@ -2410,7 +2410,7 @@
    "missCmP90": 30.762915247324102,
    "hitRate": 0.452,
    "noReach": 0,
-   "nsPerEstimate": 114.75600000051155
+   "nsPerEstimate": 113.48800000007506
   },
   {
    "seed": 101,
@@ -2428,7 +2428,7 @@
    "missCmP90": 61.276502003313894,
    "hitRate": 0.08,
    "noReach": 0,
-   "nsPerEstimate": 132.89600000109712
+   "nsPerEstimate": 128.91999999794797
   },
   {
    "seed": 101,
@@ -2446,7 +2446,7 @@
    "missCmP90": 96.0142608768119,
    "hitRate": 0.048,
    "noReach": 0,
-   "nsPerEstimate": 137.3260000011673
+   "nsPerEstimate": 149.4100000012396
   },
   {
    "seed": 101,
@@ -2464,7 +2464,7 @@
    "missCmP90": 262.62455386249366,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 161.34199999987683
+   "nsPerEstimate": 160.23799999845755
   },
   {
    "seed": 101,
@@ -2482,7 +2482,7 @@
    "missCmP90": 62.26141064669972,
    "hitRate": 0.082,
    "noReach": 0,
-   "nsPerEstimate": 130.40200000000416
+   "nsPerEstimate": 265.17799999805925
   },
   {
    "seed": 101,
@@ -2500,7 +2500,7 @@
    "missCmP90": 97.20240738075755,
    "hitRate": 0.04,
    "noReach": 0,
-   "nsPerEstimate": 127.33799999921358
+   "nsPerEstimate": 127.16599999942036
   },
   {
    "seed": 101,
@@ -2518,7 +2518,7 @@
    "missCmP90": 237.53585021048224,
    "hitRate": 0.018,
    "noReach": 0,
-   "nsPerEstimate": 141.1499999985612
+   "nsPerEstimate": 137.51999999851733
   },
   {
    "seed": 101,
@@ -2536,7 +2536,7 @@
    "missCmP90": 27.369304722275977,
    "hitRate": 0.508,
    "noReach": 0,
-   "nsPerEstimate": 944.4440000008859
+   "nsPerEstimate": 924.654000000601
   },
   {
    "seed": 101,
@@ -2554,7 +2554,7 @@
    "missCmP90": 37.97201364606269,
    "hitRate": 0.388,
    "noReach": 0,
-   "nsPerEstimate": 988.6579999991912
+   "nsPerEstimate": 979.1480000005787
   },
   {
    "seed": 101,
@@ -2572,7 +2572,7 @@
    "missCmP90": 114.40422037804218,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1270.1000000006402
+   "nsPerEstimate": 1102.40799999974
   },
   {
    "seed": 101,
@@ -2590,7 +2590,7 @@
    "missCmP90": 48.320360493250746,
    "hitRate": 0.23,
    "noReach": 0,
-   "nsPerEstimate": 112.49800000155132
+   "nsPerEstimate": 114.49999999911178
   },
   {
    "seed": 101,
@@ -2608,7 +2608,7 @@
    "missCmP90": 63.406953215217165,
    "hitRate": 0.084,
    "noReach": 0,
-   "nsPerEstimate": 123.00199999936063
+   "nsPerEstimate": 130.24799999982457
   },
   {
    "seed": 101,
@@ -2626,7 +2626,7 @@
    "missCmP90": 95.92761578771078,
    "hitRate": 0.056,
    "noReach": 0,
-   "nsPerEstimate": 139.2619999976434
+   "nsPerEstimate": 144.3399999999432
   },
   {
    "seed": 101,
@@ -2644,7 +2644,7 @@
    "missCmP90": 264.757382092056,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 156.65400000045804
+   "nsPerEstimate": 158.50199999965756
   },
   {
    "seed": 101,
@@ -2662,7 +2662,7 @@
    "missCmP90": 63.77027236439442,
    "hitRate": 0.088,
    "noReach": 0,
-   "nsPerEstimate": 124.3439999992694
+   "nsPerEstimate": 115.327999999636
   },
   {
    "seed": 101,
@@ -2680,7 +2680,7 @@
    "missCmP90": 97.74713435037746,
    "hitRate": 0.042,
    "noReach": 0,
-   "nsPerEstimate": 129.06800000053013
+   "nsPerEstimate": 123.57799999904313
   },
   {
    "seed": 101,
@@ -2698,7 +2698,7 @@
    "missCmP90": 235.77964149532238,
    "hitRate": 0.018,
    "noReach": 0,
-   "nsPerEstimate": 138.9040000001389
+   "nsPerEstimate": 134.1739999998031
   },
   {
    "seed": 101,
@@ -2716,7 +2716,7 @@
    "missCmP90": 40.26006340971566,
    "hitRate": 0.306,
    "noReach": 0,
-   "nsPerEstimate": 940.0059999990177
+   "nsPerEstimate": 931.5179999999833
   },
   {
    "seed": 101,
@@ -2734,7 +2734,7 @@
    "missCmP90": 40.952366742897624,
    "hitRate": 0.31,
    "noReach": 0,
-   "nsPerEstimate": 997.2499999993272
+   "nsPerEstimate": 1303.4140000003129
   },
   {
    "seed": 101,
@@ -2752,7 +2752,7 @@
    "missCmP90": 114.6596438945694,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1095.317999998656
+   "nsPerEstimate": 1088.8439999999944
   },
   {
    "seed": 101,
@@ -2770,7 +2770,7 @@
    "missCmP90": 76.14248259645457,
    "hitRate": 0.094,
    "noReach": 0,
-   "nsPerEstimate": 112.68399999971743
+   "nsPerEstimate": 116.56200000254566
   },
   {
    "seed": 101,
@@ -2788,7 +2788,7 @@
    "missCmP90": 66.49767486269994,
    "hitRate": 0.09,
    "noReach": 0,
-   "nsPerEstimate": 133.0760000009837
+   "nsPerEstimate": 131.66200000034723
   },
   {
    "seed": 101,
@@ -2806,7 +2806,7 @@
    "missCmP90": 97.5887471579913,
    "hitRate": 0.066,
    "noReach": 0,
-   "nsPerEstimate": 136.73399999981987
+   "nsPerEstimate": 144.2659999999025
   },
   {
    "seed": 101,
@@ -2824,7 +2824,7 @@
    "missCmP90": 268.8946364153095,
    "hitRate": 0.006,
    "noReach": 0,
-   "nsPerEstimate": 160.15600000037014
+   "nsPerEstimate": 159.17399999977985
   },
   {
    "seed": 101,
@@ -2842,7 +2842,7 @@
    "missCmP90": 65.93775077199562,
    "hitRate": 0.102,
    "noReach": 0,
-   "nsPerEstimate": 132.40800000085116
+   "nsPerEstimate": 116.0759999984295
   },
   {
    "seed": 101,
@@ -2860,7 +2860,7 @@
    "missCmP90": 98.11181899894073,
    "hitRate": 0.044,
    "noReach": 0,
-   "nsPerEstimate": 127.49999999925924
+   "nsPerEstimate": 122.24399999865972
   },
   {
    "seed": 101,
@@ -2878,7 +2878,7 @@
    "missCmP90": 234.00257258786775,
    "hitRate": 0.018,
    "noReach": 0,
-   "nsPerEstimate": 144.00999999975315
+   "nsPerEstimate": 133.8420000007549
   },
   {
    "seed": 101,
@@ -2896,7 +2896,7 @@
    "missCmP90": 59.72220686966813,
    "hitRate": 0.146,
    "noReach": 0,
-   "nsPerEstimate": 939.1800000009887
+   "nsPerEstimate": 933.9399999998931
   },
   {
    "seed": 101,
@@ -2914,7 +2914,7 @@
    "missCmP90": 47.67321741078847,
    "hitRate": 0.19,
    "noReach": 0,
-   "nsPerEstimate": 1175.6539999989855
+   "nsPerEstimate": 996.51799999947
   },
   {
    "seed": 101,
@@ -2932,7 +2932,7 @@
    "missCmP90": 115.98881185368302,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1260.9120000001908
+   "nsPerEstimate": 1096.2580000001478
   },
   {
    "seed": 102,
@@ -2950,7 +2950,7 @@
    "missCmP90": 24.351984378348806,
    "hitRate": 0.648,
    "noReach": 0,
-   "nsPerEstimate": 114.15999999860576
+   "nsPerEstimate": 117.67200000190341
   },
   {
    "seed": 102,
@@ -2968,7 +2968,7 @@
    "missCmP90": 60.312509463271894,
    "hitRate": 0.098,
    "noReach": 0,
-   "nsPerEstimate": 129.32600000056087
+   "nsPerEstimate": 126.43199999774949
   },
   {
    "seed": 102,
@@ -2986,7 +2986,7 @@
    "missCmP90": 95.06203485979538,
    "hitRate": 0.042,
    "noReach": 0,
-   "nsPerEstimate": 142.933999998718
+   "nsPerEstimate": 148.99200000104443
   },
   {
    "seed": 102,
@@ -3004,7 +3004,7 @@
    "missCmP90": 245.53248982764887,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 160.2960000017217
+   "nsPerEstimate": 162.84199999881795
   },
   {
    "seed": 102,
@@ -3022,7 +3022,7 @@
    "missCmP90": 59.90386974718908,
    "hitRate": 0.1,
    "noReach": 0,
-   "nsPerEstimate": 128.91399999898633
+   "nsPerEstimate": 111.66599999717191
   },
   {
    "seed": 102,
@@ -3040,7 +3040,7 @@
    "missCmP90": 98.68770799814287,
    "hitRate": 0.028,
    "noReach": 0,
-   "nsPerEstimate": 128.92799999997393
+   "nsPerEstimate": 156.1659999998716
   },
   {
    "seed": 102,
@@ -3058,7 +3058,7 @@
    "missCmP90": 236.18613188660814,
    "hitRate": 0.01,
    "noReach": 0,
-   "nsPerEstimate": 140.08599999795067
+   "nsPerEstimate": 134.1040000002072
   },
   {
    "seed": 102,
@@ -3076,7 +3076,7 @@
    "missCmP90": 24.049258364268223,
    "hitRate": 0.66,
    "noReach": 0,
-   "nsPerEstimate": 936.0699999999738
+   "nsPerEstimate": 931.2360000002412
   },
   {
    "seed": 102,
@@ -3094,7 +3094,7 @@
    "missCmP90": 34.97694302361498,
    "hitRate": 0.454,
    "noReach": 0,
-   "nsPerEstimate": 984.9899999991299
+   "nsPerEstimate": 1117.0919999985922
   },
   {
    "seed": 102,
@@ -3112,7 +3112,7 @@
    "missCmP90": 110.7039747666085,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1263.9280000012166
+   "nsPerEstimate": 1096.5080000001985
   },
   {
    "seed": 102,
@@ -3130,7 +3130,7 @@
    "missCmP90": 31.135418693683885,
    "hitRate": 0.446,
    "noReach": 0,
-   "nsPerEstimate": 111.41999999711078
+   "nsPerEstimate": 114.3260000003467
   },
   {
    "seed": 102,
@@ -3148,7 +3148,7 @@
    "missCmP90": 60.22236447461577,
    "hitRate": 0.102,
    "noReach": 0,
-   "nsPerEstimate": 133.08600000107216
+   "nsPerEstimate": 127.34399999874368
   },
   {
    "seed": 102,
@@ -3166,7 +3166,7 @@
    "missCmP90": 94.98162764975119,
    "hitRate": 0.034,
    "noReach": 0,
-   "nsPerEstimate": 273.5900000004681
+   "nsPerEstimate": 148.83799999938694
   },
   {
    "seed": 102,
@@ -3184,7 +3184,7 @@
    "missCmP90": 247.980078380234,
    "hitRate": 0.016,
    "noReach": 0,
-   "nsPerEstimate": 160.60399999889805
+   "nsPerEstimate": 160.6419999991431
   },
   {
    "seed": 102,
@@ -3202,7 +3202,7 @@
    "missCmP90": 60.545468205993544,
    "hitRate": 0.098,
    "noReach": 0,
-   "nsPerEstimate": 131.67000000146393
+   "nsPerEstimate": 109.10200000103042
   },
   {
    "seed": 102,
@@ -3220,7 +3220,7 @@
    "missCmP90": 97.70978269755007,
    "hitRate": 0.026,
    "noReach": 0,
-   "nsPerEstimate": 126.91199999994805
+   "nsPerEstimate": 127.17199999895054
   },
   {
    "seed": 102,
@@ -3238,7 +3238,7 @@
    "missCmP90": 238.3437891719297,
    "hitRate": 0.01,
    "noReach": 0,
-   "nsPerEstimate": 140.38800000014416
+   "nsPerEstimate": 135.39999999909531
   },
   {
    "seed": 102,
@@ -3256,7 +3256,7 @@
    "missCmP90": 29.688644712423557,
    "hitRate": 0.518,
    "noReach": 0,
-   "nsPerEstimate": 947.9280000012992
+   "nsPerEstimate": 1108.7679999983502
   },
   {
    "seed": 102,
@@ -3274,7 +3274,7 @@
    "missCmP90": 36.68472809094208,
    "hitRate": 0.426,
    "noReach": 0,
-   "nsPerEstimate": 985.9159999996338
+   "nsPerEstimate": 994.0880000015128
   },
   {
    "seed": 102,
@@ -3292,7 +3292,7 @@
    "missCmP90": 110.88237235076315,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1102.1759999996443
+   "nsPerEstimate": 1089.1799999993734
   },
   {
    "seed": 102,
@@ -3310,7 +3310,7 @@
    "missCmP90": 47.616066992140624,
    "hitRate": 0.208,
    "noReach": 0,
-   "nsPerEstimate": 113.51200000001448
+   "nsPerEstimate": 117.82200000186579
   },
   {
    "seed": 102,
@@ -3328,7 +3328,7 @@
    "missCmP90": 61.24820520669887,
    "hitRate": 0.104,
    "noReach": 0,
-   "nsPerEstimate": 128.0799999997277
+   "nsPerEstimate": 125.15999999811869
   },
   {
    "seed": 102,
@@ -3346,7 +3346,7 @@
    "missCmP90": 95.31914518824604,
    "hitRate": 0.028,
    "noReach": 0,
-   "nsPerEstimate": 138.75199999927224
+   "nsPerEstimate": 149.44199999911226
   },
   {
    "seed": 102,
@@ -3364,7 +3364,7 @@
    "missCmP90": 244.43845747115554,
    "hitRate": 0.014,
    "noReach": 0,
-   "nsPerEstimate": 161.16800000145287
+   "nsPerEstimate": 162.44599999970413
   },
   {
    "seed": 102,
@@ -3382,7 +3382,7 @@
    "missCmP90": 61.62369679311775,
    "hitRate": 0.098,
    "noReach": 0,
-   "nsPerEstimate": 129.3279999981683
+   "nsPerEstimate": 115.8180000004453
   },
   {
    "seed": 102,
@@ -3400,7 +3400,7 @@
    "missCmP90": 98.72365497000672,
    "hitRate": 0.02,
    "noReach": 0,
-   "nsPerEstimate": 128.83800000020122
+   "nsPerEstimate": 126.34400000058626
   },
   {
    "seed": 102,
@@ -3418,7 +3418,7 @@
    "missCmP90": 234.84880347977813,
    "hitRate": 0.006,
    "noReach": 0,
-   "nsPerEstimate": 139.8380000013053
+   "nsPerEstimate": 134.50000000091276
   },
   {
    "seed": 102,
@@ -3436,7 +3436,7 @@
    "missCmP90": 40.95368066253117,
    "hitRate": 0.28,
    "noReach": 0,
-   "nsPerEstimate": 936.3279999980712
+   "nsPerEstimate": 932.4300000010919
   },
   {
    "seed": 102,
@@ -3454,7 +3454,7 @@
    "missCmP90": 41.01853772730441,
    "hitRate": 0.332,
    "noReach": 0,
-   "nsPerEstimate": 980.3079999992411
+   "nsPerEstimate": 990.4080000013671
   },
   {
    "seed": 102,
@@ -3472,7 +3472,7 @@
    "missCmP90": 111.35788169963578,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1092.6960000001602
+   "nsPerEstimate": 1094.578000000524
   },
   {
    "seed": 102,
@@ -3490,7 +3490,7 @@
    "missCmP90": 72.63142855769912,
    "hitRate": 0.096,
    "noReach": 0,
-   "nsPerEstimate": 113.05800000116065
+   "nsPerEstimate": 115.56999999936608
   },
   {
    "seed": 102,
@@ -3508,7 +3508,7 @@
    "missCmP90": 63.06532669846943,
    "hitRate": 0.1,
    "noReach": 0,
-   "nsPerEstimate": 122.08599999985427
+   "nsPerEstimate": 307.0940000000074
   },
   {
    "seed": 102,
@@ -3526,7 +3526,7 @@
    "missCmP90": 94.81409075111613,
    "hitRate": 0.034,
    "noReach": 0,
-   "nsPerEstimate": 143.82999999895716
+   "nsPerEstimate": 143.83400000019748
   },
   {
    "seed": 102,
@@ -3544,7 +3544,7 @@
    "missCmP90": 244.33825426221975,
    "hitRate": 0.016,
    "noReach": 0,
-   "nsPerEstimate": 158.41600000169356
+   "nsPerEstimate": 156.51999999977312
   },
   {
    "seed": 102,
@@ -3562,7 +3562,7 @@
    "missCmP90": 63.37958975053242,
    "hitRate": 0.098,
    "noReach": 0,
-   "nsPerEstimate": 124.17399999856178
+   "nsPerEstimate": 112.26399999964127
   },
   {
    "seed": 102,
@@ -3580,7 +3580,7 @@
    "missCmP90": 98.1971050744138,
    "hitRate": 0.02,
    "noReach": 0,
-   "nsPerEstimate": 134.68199999931625
+   "nsPerEstimate": 124.60600000145001
   },
   {
    "seed": 102,
@@ -3598,7 +3598,7 @@
    "missCmP90": 234.06848227787864,
    "hitRate": 0.006,
    "noReach": 0,
-   "nsPerEstimate": 141.19200000106972
+   "nsPerEstimate": 132.33400000081073
   },
   {
    "seed": 102,
@@ -3616,7 +3616,7 @@
    "missCmP90": 61.40012957489145,
    "hitRate": 0.15,
    "noReach": 0,
-   "nsPerEstimate": 926.7259999998042
+   "nsPerEstimate": 927.4099999997819
   },
   {
    "seed": 102,
@@ -3634,7 +3634,7 @@
    "missCmP90": 50.013421924631615,
    "hitRate": 0.22,
    "noReach": 0,
-   "nsPerEstimate": 990.5039999985105
+   "nsPerEstimate": 983.1019999994638
   },
   {
    "seed": 102,
@@ -3652,7 +3652,7 @@
    "missCmP90": 112.92507783634792,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1090.834000002246
+   "nsPerEstimate": 1302.267999999118
   },
   {
    "seed": 103,
@@ -3670,7 +3670,7 @@
    "missCmP90": 23.461718322604362,
    "hitRate": 0.666,
    "noReach": 0,
-   "nsPerEstimate": 114.16999999858055
+   "nsPerEstimate": 116.82799999709938
   },
   {
    "seed": 103,
@@ -3688,7 +3688,7 @@
    "missCmP90": 56.78542528858177,
    "hitRate": 0.114,
    "noReach": 0,
-   "nsPerEstimate": 126.9160000008473
+   "nsPerEstimate": 123.49600000118295
   },
   {
    "seed": 103,
@@ -3706,7 +3706,7 @@
    "missCmP90": 89.41414955175048,
    "hitRate": 0.048,
    "noReach": 0,
-   "nsPerEstimate": 139.9179999987159
+   "nsPerEstimate": 131.72399999996324
   },
   {
    "seed": 103,
@@ -3724,7 +3724,7 @@
    "missCmP90": 244.20423683740117,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 158.79999999936004
+   "nsPerEstimate": 148.00399999955985
   },
   {
    "seed": 103,
@@ -3742,7 +3742,7 @@
    "missCmP90": 57.96381511795734,
    "hitRate": 0.122,
    "noReach": 0,
-   "nsPerEstimate": 126.75200000114779
+   "nsPerEstimate": 113.4180000008202
   },
   {
    "seed": 103,
@@ -3760,7 +3760,7 @@
    "missCmP90": 92.35027205061319,
    "hitRate": 0.038,
    "noReach": 0,
-   "nsPerEstimate": 132.57599999872176
+   "nsPerEstimate": 124.1580000003074
   },
   {
    "seed": 103,
@@ -3778,7 +3778,7 @@
    "missCmP90": 219.9537123143992,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 140.51000000222322
+   "nsPerEstimate": 132.5019999983402
   },
   {
    "seed": 103,
@@ -3796,7 +3796,7 @@
    "missCmP90": 22.289582112180486,
    "hitRate": 0.67,
    "noReach": 0,
-   "nsPerEstimate": 2463.0579999998236
+   "nsPerEstimate": 929.3380000004854
   },
   {
    "seed": 103,
@@ -3814,7 +3814,7 @@
    "missCmP90": 33.58897403876268,
    "hitRate": 0.44,
    "noReach": 0,
-   "nsPerEstimate": 1203.1999999976508
+   "nsPerEstimate": 2666.3760000026523
   },
   {
    "seed": 103,
@@ -3832,7 +3832,7 @@
    "missCmP90": 107.47339988858926,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1096.5859999985241
+   "nsPerEstimate": 1081.874000000083
   },
   {
    "seed": 103,
@@ -3850,7 +3850,7 @@
    "missCmP90": 31.041318811090107,
    "hitRate": 0.466,
    "noReach": 0,
-   "nsPerEstimate": 190.25799999963098
+   "nsPerEstimate": 176.4360000019001
   },
   {
    "seed": 103,
@@ -3868,7 +3868,7 @@
    "missCmP90": 57.12440404910717,
    "hitRate": 0.11,
    "noReach": 0,
-   "nsPerEstimate": 165.5559999996969
+   "nsPerEstimate": 167.2999999998411
   },
   {
    "seed": 103,
@@ -3886,7 +3886,7 @@
    "missCmP90": 89.32428505612046,
    "hitRate": 0.052,
    "noReach": 0,
-   "nsPerEstimate": 169.4859999986421
+   "nsPerEstimate": 167.57399999903564
   },
   {
    "seed": 103,
@@ -3904,7 +3904,7 @@
    "missCmP90": 242.2097092499771,
    "hitRate": 0.008,
    "noReach": 0,
-   "nsPerEstimate": 194.34799999953574
+   "nsPerEstimate": 194.14200000005565
   },
   {
    "seed": 103,
@@ -3922,7 +3922,7 @@
    "missCmP90": 57.62858591757841,
    "hitRate": 0.122,
    "noReach": 0,
-   "nsPerEstimate": 161.96199999785696
+   "nsPerEstimate": 155.58599999894813
   },
   {
    "seed": 103,
@@ -3940,7 +3940,7 @@
    "missCmP90": 92.37430160198694,
    "hitRate": 0.044,
    "noReach": 0,
-   "nsPerEstimate": 170.00599999994358
+   "nsPerEstimate": 170.0639999990014
   },
   {
    "seed": 103,
@@ -3958,7 +3958,7 @@
    "missCmP90": 219.63629505429913,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 178.65400000039253
+   "nsPerEstimate": 174.89999999918362
   },
   {
    "seed": 103,
@@ -3976,7 +3976,7 @@
    "missCmP90": 28.145591867826198,
    "hitRate": 0.532,
    "noReach": 0,
-   "nsPerEstimate": 1189.0799999996466
+   "nsPerEstimate": 978.0760000008975
   },
   {
    "seed": 103,
@@ -3994,7 +3994,7 @@
    "missCmP90": 34.663377885424026,
    "hitRate": 0.394,
    "noReach": 0,
-   "nsPerEstimate": 1020.5720000010398
+   "nsPerEstimate": 1022.587999998564
   },
   {
    "seed": 103,
@@ -4012,7 +4012,7 @@
    "missCmP90": 106.97967602787226,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1130.4920000002294
+   "nsPerEstimate": 1158.6860000002155
   },
   {
    "seed": 103,
@@ -4030,7 +4030,7 @@
    "missCmP90": 48.119867022422085,
    "hitRate": 0.234,
    "noReach": 0,
-   "nsPerEstimate": 157.16799999836462
+   "nsPerEstimate": 144.59000000101713
   },
   {
    "seed": 103,
@@ -4048,7 +4048,7 @@
    "missCmP90": 58.487563992152005,
    "hitRate": 0.1,
    "noReach": 0,
-   "nsPerEstimate": 186.91199999875633
+   "nsPerEstimate": 169.0900000016884
   },
   {
    "seed": 103,
@@ -4066,7 +4066,7 @@
    "missCmP90": 90.09206449842215,
    "hitRate": 0.06,
    "noReach": 0,
-   "nsPerEstimate": 194.74399999796793
+   "nsPerEstimate": 171.34200000168715
   },
   {
    "seed": 103,
@@ -4084,7 +4084,7 @@
    "missCmP90": 241.94105473577946,
    "hitRate": 0.01,
    "noReach": 0,
-   "nsPerEstimate": 204.73799999706463
+   "nsPerEstimate": 193.1519999993723
   },
   {
    "seed": 103,
@@ -4102,7 +4102,7 @@
    "missCmP90": 58.54083733265772,
    "hitRate": 0.114,
    "noReach": 0,
-   "nsPerEstimate": 173.66999999774222
+   "nsPerEstimate": 158.43000000029423
   },
   {
    "seed": 103,
@@ -4120,7 +4120,7 @@
    "missCmP90": 92.9334581505648,
    "hitRate": 0.044,
    "noReach": 0,
-   "nsPerEstimate": 172.41599999727012
+   "nsPerEstimate": 164.79000000049402
   },
   {
    "seed": 103,
@@ -4138,7 +4138,7 @@
    "missCmP90": 219.16582191720929,
    "hitRate": 0.01,
    "noReach": 0,
-   "nsPerEstimate": 191.05199999705746
+   "nsPerEstimate": 181.95999999898075
   },
   {
    "seed": 103,
@@ -4156,7 +4156,7 @@
    "missCmP90": 39.87597568374657,
    "hitRate": 0.292,
    "noReach": 0,
-   "nsPerEstimate": 1151.081999998153
+   "nsPerEstimate": 2543.8240000002056
   },
   {
    "seed": 103,
@@ -4174,7 +4174,7 @@
    "missCmP90": 38.39791640651042,
    "hitRate": 0.312,
    "noReach": 0,
-   "nsPerEstimate": 1225.34000000019
+   "nsPerEstimate": 1134.821999999078
   },
   {
    "seed": 103,
@@ -4192,7 +4192,7 @@
    "missCmP90": 106.98857749807284,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1592.4999999986094
+   "nsPerEstimate": 1266.1540000007137
   },
   {
    "seed": 103,
@@ -4210,7 +4210,7 @@
    "missCmP90": 76.60907381590634,
    "hitRate": 0.1,
    "noReach": 0,
-   "nsPerEstimate": 142.50799999922498
+   "nsPerEstimate": 152.32800000285363
   },
   {
    "seed": 103,
@@ -4228,7 +4228,7 @@
    "missCmP90": 61.99526152181206,
    "hitRate": 0.102,
    "noReach": 0,
-   "nsPerEstimate": 162.38600000019707
+   "nsPerEstimate": 169.2420000017595
   },
   {
    "seed": 103,
@@ -4246,7 +4246,7 @@
    "missCmP90": 90.01230552328933,
    "hitRate": 0.062,
    "noReach": 0,
-   "nsPerEstimate": 157.69000000136683
+   "nsPerEstimate": 169.42200000175973
   },
   {
    "seed": 103,
@@ -4264,7 +4264,7 @@
    "missCmP90": 239.83857569542434,
    "hitRate": 0.012,
    "noReach": 0,
-   "nsPerEstimate": 189.0699999980824
+   "nsPerEstimate": 195.94000000188325
   },
   {
    "seed": 103,
@@ -4282,7 +4282,7 @@
    "missCmP90": 61.127705160018365,
    "hitRate": 0.106,
    "noReach": 0,
-   "nsPerEstimate": 163.84399999742553
+   "nsPerEstimate": 157.4660000010228
   },
   {
    "seed": 103,
@@ -4300,7 +4300,7 @@
    "missCmP90": 92.03863738781112,
    "hitRate": 0.046,
    "noReach": 0,
-   "nsPerEstimate": 159.72199999737327
+   "nsPerEstimate": 180.91399999730154
   },
   {
    "seed": 103,
@@ -4318,7 +4318,7 @@
    "missCmP90": 219.31434137028242,
    "hitRate": 0.01,
    "noReach": 0,
-   "nsPerEstimate": 176.03399999779887
+   "nsPerEstimate": 180.40000000246462
   },
   {
    "seed": 103,
@@ -4336,7 +4336,7 @@
    "missCmP90": 60.784703928512585,
    "hitRate": 0.162,
    "noReach": 0,
-   "nsPerEstimate": 1234.763999997538
+   "nsPerEstimate": 1058.859999998957
   },
   {
    "seed": 103,
@@ -4354,7 +4354,7 @@
    "missCmP90": 46.95791807764015,
    "hitRate": 0.228,
    "noReach": 0,
-   "nsPerEstimate": 1040.8179999999486
+   "nsPerEstimate": 1357.1819999972417
   },
   {
    "seed": 103,
@@ -4372,7 +4372,7 @@
    "missCmP90": 107.2655364391732,
    "hitRate": 0,
    "noReach": 0,
-   "nsPerEstimate": 1151.4779999990874
+   "nsPerEstimate": 1204.2380000004864
   }
  ]
 }

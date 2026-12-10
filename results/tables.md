@@ -1,6 +1,6 @@
 # Results tables
 
-Generated 2026-12-10T06:51:59.609Z by tools/summarize.mjs. Values are mean [95% bootstrap CI] over seeds.
+Generated 2026-12-10T09:24:10.701Z by tools/summarize.mjs. Values are mean [95% bootstrap CI] over seeds.
 
 ## Throw estimators at 1.5 mm tracking noise (500 throws per seed)
 
@@ -34,12 +34,12 @@ Chromium launch: headless-shell (headless), flags --disable-gpu-vsync --disable-
 
 | Mode | Moving props | Draw calls | Triangles | render()+finish ms | GPU-synced ms | rAF frame ms | rAF p95 ms | Update ms |
 |---|---|---|---|---|---|---|---|---|
-| plain | 0 | 206 [202, 210] | 26928 [25986, 28230] | 0.397 [0.333, 0.460] | 1.89 [1.70, 2.10] | 1.97 [1.77, 2.20] | 4.37 [3.48, 5.30] | 0.000 [0.000, 0.000] |
-| instanced | 0 | 5 [5, 5] | 63502 [63502, 63502] | 0.078 [0.050, 0.111] | 1.43 [1.23, 1.62] | 1.55 [1.31, 1.78] | 2.42 [1.72, 3.17] | 0.000 [0.000, 0.001] |
-| merged | 0 | 5 [5, 5] | 63502 [63502, 63502] | 0.061 [0.039, 0.085] | 1.51 [1.24, 1.81] | 1.60 [1.32, 1.93] | 2.87 [1.80, 4.22] | 0.001 [0.000, 0.001] |
-| plain | 50 | 206 [202, 210] | 26916 [25956, 28220] | 0.446 [0.369, 0.519] | 1.91 [1.68, 2.09] | 2.02 [1.76, 2.22] | 3.38 [2.67, 4.12] | 0.004 [0.002, 0.007] |
-| instanced | 50 | 5 [5, 5] | 63502 [63502, 63502] | 0.079 [0.054, 0.105] | 1.31 [1.13, 1.47] | 1.43 [1.22, 1.64] | 1.97 [1.52, 2.40] | 0.014 [0.010, 0.017] |
-| merged | 50 | 5 [5, 5] | 63502 [63502, 63502] | 0.059 [0.047, 0.074] | 1.26 [1.09, 1.45] | 1.35 [1.16, 1.57] | 2.03 [1.50, 2.62] | 0.022 [0.019, 0.026] |
+| plain | 0 | 206 [202, 210] | 26928 [25986, 28230] | 0.441 [0.373, 0.514] | 1.64 [1.48, 1.82] | 1.73 [1.55, 1.93] | 2.35 [1.90, 2.92] | 0.000 [0.000, 0.000] |
+| instanced | 0 | 5 [5, 5] | 63502 [63502, 63502] | 0.043 [0.039, 0.046] | 1.10 [1.05, 1.16] | 1.15 [1.10, 1.22] | 1.40 [1.27, 1.58] | 0.001 [0.000, 0.001] |
+| merged | 0 | 5 [5, 5] | 63502 [63502, 63502] | 0.051 [0.042, 0.063] | 1.15 [1.08, 1.25] | 1.23 [1.13, 1.36] | 1.48 [1.32, 1.73] | 0.000 [0.000, 0.000] |
+| plain | 50 | 206 [202, 210] | 26916 [25956, 28220] | 0.413 [0.357, 0.475] | 1.55 [1.42, 1.69] | 1.63 [1.49, 1.80] | 2.02 [1.75, 2.30] | 0.002 [0.002, 0.003] |
+| instanced | 50 | 5 [5, 5] | 63502 [63502, 63502] | 0.049 [0.046, 0.053] | 1.12 [1.08, 1.15] | 1.19 [1.15, 1.23] | 1.40 [1.32, 1.53] | 0.011 [0.009, 0.013] |
+| merged | 50 | 5 [5, 5] | 63502 [63502, 63502] | 0.078 [0.066, 0.090] | 1.28 [1.20, 1.36] | 1.40 [1.30, 1.51] | 2.03 [1.62, 2.62] | 0.029 [0.024, 0.032] |
 
 ## Locomotion comfort proxies (50 routes of 10 legs per seed)
 
@@ -51,3 +51,19 @@ Proxies only, no user study. "View covered" is the vignette (smooth modes) or th
 | smooth | 31.5 [31.1, 32.0] | 31.5 [31.1, 32.0] | 90 [90, 90] | 0.0 [0.0, 0.0] | 0 [0, 0] | 31.5 [31.1, 32.0] |
 | smooth-vignette | 31.5 [31.1, 32.0] | 31.5 [31.1, 32.0] | 90 [90, 90] | 0.0 [0.0, 0.0] | 59 [59, 59] | 12.8 [12.7, 13.0] |
 | smooth-vignette-snap | 32.9 [32.5, 33.3] | 28.8 [28.3, 29.2] | 0 [0, 0] | 16.5 [16.3, 16.7] | 48 [48, 48] | 13.7 [13.6, 13.9] |
+
+## Shipped scene (Knockdown Alley, scripted round, 600 frames per seed), ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)
+
+Work = game update + physics + render() + gl.finish() on the CPU timeline, at 1280x720 and DPR 1, headless Chromium with vsync off. Budget 13.9 ms (72 Hz).
+
+| Metric | Mean [95% CI] over seeds |
+|---|---|
+| Draw calls per frame (mean) | 102.8 [102.7, 102.9] |
+| Draw calls per frame (max) | 111 [110, 111] |
+| Triangles per frame (mean) | 95615 [95614, 95615] |
+| Work ms per frame (mean) | 3.73 [3.64, 3.81] |
+| Work ms per frame (p95) | 6.23 [5.73, 6.73] |
+| Work ms per frame (max) | 61.82 [54.67, 70.37] |
+| render() + finish ms (mean) | 1.75 [1.67, 1.84] |
+| Static meshes before merge | 77 [77, 77] |
+| Static meshes after merge | 21 [21, 21] |

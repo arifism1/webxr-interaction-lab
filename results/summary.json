@@ -1,6 +1,6 @@
 {
   "project": "webxr-interaction-lab",
-  "generatedAt": "2026-12-10T06:51:59.609Z",
+  "generatedAt": "2026-12-10T09:24:10.701Z",
   "seeds": {
     "tuning": [
       1,
@@ -27,12 +27,17 @@
     {
       "label": "Draw calls for 500 props",
       "value": "plain 206 / instanced 5 / merged 5",
-      "detail": "render()+finish CPU plain 0.397 [0.333, 0.460] ms, instanced 0.078 [0.050, 0.111] ms, merged 0.061 [0.039, 0.085] ms on ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+      "detail": "render()+finish CPU plain 0.441 [0.373, 0.514] ms, instanced 0.043 [0.039, 0.046] ms, merged 0.051 [0.042, 0.063] ms on ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
     },
     {
       "label": "Locomotion",
       "value": "teleport 21.4 [21.3, 21.6] s vs smooth 31.5 [31.1, 32.0] s per route",
       "detail": "artificial motion 0 s vs 31.5 [31.1, 32.0] s; teleport costs 35.0 [34.7, 35.3] discontinuities"
+    },
+    {
+      "label": "Shipped scene",
+      "value": "103 [103, 103] draw calls, 3.73 [3.64, 3.81] ms work per frame",
+      "detail": "p95 6.23 [5.73, 6.73] ms against the 13.9 ms budget; static meshes merged 77 [77, 77] → 21 [21, 21]"
     }
   ],
   "tables": [
@@ -219,10 +224,10 @@
           "0",
           "206 [202, 210]",
           "26928 [25986, 28230]",
-          "0.397 [0.333, 0.460]",
-          "1.89 [1.70, 2.10]",
-          "1.97 [1.77, 2.20]",
-          "4.37 [3.48, 5.30]",
+          "0.441 [0.373, 0.514]",
+          "1.64 [1.48, 1.82]",
+          "1.73 [1.55, 1.93]",
+          "2.35 [1.90, 2.92]",
           "0.000 [0.000, 0.000]"
         ],
         [
@@ -230,55 +235,55 @@
           "0",
           "5 [5, 5]",
           "63502 [63502, 63502]",
-          "0.078 [0.050, 0.111]",
-          "1.43 [1.23, 1.62]",
-          "1.55 [1.31, 1.78]",
-          "2.42 [1.72, 3.17]",
-          "0.000 [0.000, 0.001]"
+          "0.043 [0.039, 0.046]",
+          "1.10 [1.05, 1.16]",
+          "1.15 [1.10, 1.22]",
+          "1.40 [1.27, 1.58]",
+          "0.001 [0.000, 0.001]"
         ],
         [
           "merged",
           "0",
           "5 [5, 5]",
           "63502 [63502, 63502]",
-          "0.061 [0.039, 0.085]",
-          "1.51 [1.24, 1.81]",
-          "1.60 [1.32, 1.93]",
-          "2.87 [1.80, 4.22]",
-          "0.001 [0.000, 0.001]"
+          "0.051 [0.042, 0.063]",
+          "1.15 [1.08, 1.25]",
+          "1.23 [1.13, 1.36]",
+          "1.48 [1.32, 1.73]",
+          "0.000 [0.000, 0.000]"
         ],
         [
           "plain",
           "50",
           "206 [202, 210]",
           "26916 [25956, 28220]",
-          "0.446 [0.369, 0.519]",
-          "1.91 [1.68, 2.09]",
-          "2.02 [1.76, 2.22]",
-          "3.38 [2.67, 4.12]",
-          "0.004 [0.002, 0.007]"
+          "0.413 [0.357, 0.475]",
+          "1.55 [1.42, 1.69]",
+          "1.63 [1.49, 1.80]",
+          "2.02 [1.75, 2.30]",
+          "0.002 [0.002, 0.003]"
         ],
         [
           "instanced",
           "50",
           "5 [5, 5]",
           "63502 [63502, 63502]",
-          "0.079 [0.054, 0.105]",
-          "1.31 [1.13, 1.47]",
-          "1.43 [1.22, 1.64]",
-          "1.97 [1.52, 2.40]",
-          "0.014 [0.010, 0.017]"
+          "0.049 [0.046, 0.053]",
+          "1.12 [1.08, 1.15]",
+          "1.19 [1.15, 1.23]",
+          "1.40 [1.32, 1.53]",
+          "0.011 [0.009, 0.013]"
         ],
         [
           "merged",
           "50",
           "5 [5, 5]",
           "63502 [63502, 63502]",
-          "0.059 [0.047, 0.074]",
-          "1.26 [1.09, 1.45]",
-          "1.35 [1.16, 1.57]",
-          "2.03 [1.50, 2.62]",
-          "0.022 [0.019, 0.026]"
+          "0.078 [0.066, 0.090]",
+          "1.28 [1.20, 1.36]",
+          "1.40 [1.30, 1.51]",
+          "2.03 [1.62, 2.62]",
+          "0.029 [0.024, 0.032]"
         ]
       ]
     },
@@ -331,6 +336,51 @@
           "13.7 [13.6, 13.9]"
         ]
       ]
+    },
+    {
+      "title": "Shipped scene (Knockdown Alley, scripted round, 600 frames per seed), ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "columns": [
+        "Metric",
+        "Mean [95% CI] over seeds"
+      ],
+      "rows": [
+        [
+          "Draw calls per frame (mean)",
+          "102.8 [102.7, 102.9]"
+        ],
+        [
+          "Draw calls per frame (max)",
+          "111 [110, 111]"
+        ],
+        [
+          "Triangles per frame (mean)",
+          "95615 [95614, 95615]"
+        ],
+        [
+          "Work ms per frame (mean)",
+          "3.73 [3.64, 3.81]"
+        ],
+        [
+          "Work ms per frame (p95)",
+          "6.23 [5.73, 6.73]"
+        ],
+        [
+          "Work ms per frame (max)",
+          "61.82 [54.67, 70.37]"
+        ],
+        [
+          "render() + finish ms (mean)",
+          "1.75 [1.67, 1.84]"
+        ],
+        [
+          "Static meshes before merge",
+          "77 [77, 77]"
+        ],
+        [
+          "Static meshes after merge",
+          "21 [21, 21]"
+        ]
+      ]
     }
   ],
   "charts": [
@@ -357,6 +407,10 @@
     {
       "file": "locomotion-proxies.svg",
       "title": "Locomotion proxies by mode"
+    },
+    {
+      "file": "scene-work-vs-budget.svg",
+      "title": "Shipped scene frame work vs 13.9 ms budget"
     }
   ],
   "decisions": [
@@ -372,13 +426,13 @@
     },
     {
       "title": "Static decor rendering",
-      "choice": "merged",
-      "evidence": "Rule: lowest render()+finish CPU + update ms on tuning seeds with no moving props. plain 0.325 ms, 206 draw calls; instanced 0.076 ms, 5 draw calls; merged 0.037 ms, 5 draw calls. Paired difference vs instanced: -0.039 [-0.103, -0.001] ms. Held-out picks instanced. All modes are far under the 13.9 ms budget on this desktop GPU; the draw-call count is the part that carries over to a standalone headset."
+      "choice": "instanced",
+      "evidence": "Rule: lowest render()+finish CPU + update ms on tuning seeds with no moving props. plain 0.435 ms, 206 draw calls; instanced 0.044 ms, 5 draw calls; merged 0.049 ms, 5 draw calls. Paired difference vs merged: -0.006 [-0.006, -0.005] ms. Held-out picks instanced (agrees). All modes are far under the 13.9 ms budget on this desktop GPU; the draw-call count is the part that carries over to a standalone headset."
     },
     {
       "title": "Dynamic props (50 moving per frame)",
-      "choice": "merged or instanced (tied within 95% CI)",
-      "evidence": "Rule: lowest render()+finish CPU + per-frame update ms on tuning seeds with 50 props moving. plain 0.379 ms (update 0.003 ms); instanced 0.088 ms (update 0.014 ms); merged 0.068 ms (update 0.020 ms). Paired difference vs instanced: -0.020 [-0.062, 0.008] ms. Held-out picks merged (agrees)."
+      "choice": "instanced",
+      "evidence": "Rule: lowest render()+finish CPU + per-frame update ms on tuning seeds with 50 props moving. plain 0.374 ms (update 0.002 ms); instanced 0.062 ms (update 0.012 ms); merged 0.114 ms (update 0.031 ms). Paired difference vs merged: -0.052 [-0.076, -0.033] ms. Held-out picks instanced (agrees)."
     },
     {
       "title": "Default locomotion",
@@ -389,6 +443,11 @@
       "title": "Smooth-locomotion option",
       "choice": "smooth-vignette-snap",
       "evidence": "Rule: lowest peak artificial turn rate, then least visible-flow seconds, among smooth variants (tuning seeds). smooth 31.5 s visible flow, peak turn 90°/s; smooth-vignette 12.8 s visible flow, peak turn 90°/s; smooth-vignette-snap 13.7 s visible flow, peak turn 0°/s. Held-out picks smooth-vignette-snap (agrees)."
+    },
+    {
+      "title": "Shipped scene budget",
+      "choice": "ships within the 13.9 ms budget (static scenery merged, repeats instanced)",
+      "evidence": "Rule: the upper 95% CI of per-seed p95 frame work must stay under 13.9 ms on the tuning seeds. Tuning p95 6.07 [6.00, 6.20] ms, held-out p95 6.40 [5.20, 7.20] ms (held-out agrees); 103 [103, 103] draw calls per frame with 77 [77, 77] static meshes merged into 21 [21, 21]. Measured on a desktop GPU, so the draw-call count is the part that transfers to a standalone headset."
     }
   ]
 }
