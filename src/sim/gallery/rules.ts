@@ -203,7 +203,8 @@ export class HitTally {
     this.window = window;
   }
 
-  add(throwId: number | null, hit: HitResult, at: { x: number; y: number; z: number }, t: number): void {
+  /** Adds a hit; returns the tally key (the throw id, or a fresh key for unattributed hits). */
+  add(throwId: number | null, hit: HitResult, at: { x: number; y: number; z: number }, t: number): number {
     const key = throwId ?? this.anon--;
     const e = this.open.get(key) ?? { t, points: 0, multiplier: 1, counts: {}, sx: 0, sy: 0, sz: 0, n: 0 };
     e.t = t;
@@ -212,6 +213,13 @@ export class HitTally {
     e.counts[hit.kind] = (e.counts[hit.kind] ?? 0) + 1;
     e.sx += at.x; e.sy += at.y; e.sz += at.z; e.n++;
     this.open.set(key, e);
+    return key;
+  }
+
+  /** The running total of an open tally (for a pop-up that counts up live). */
+  current(key: number): Tally | null {
+    const e = this.open.get(key);
+    return e ? { key, points: e.points, multiplier: e.multiplier, counts: { ...e.counts }, at: { x: e.sx / e.n, y: e.sy / e.n, z: e.sz / e.n } } : null;
   }
 
   /** Tallies whose last hit is older than the window. */

@@ -29,6 +29,11 @@ const DESKTOP_GAIN = 1.25;
 /** Metres of virtual-hand travel per pixel of mouse motion while holding a ball. */
 const HAND_PER_PX = 0.0025;
 const TOUCH_PER_PX = 0.004;
+/**
+ * Desktop/touch aim assist: the flick sets power and loft, but a mouse flick also drifts sideways,
+ * so the horizontal heading is pulled this far toward where the crosshair points. VR is untouched.
+ */
+const FLAT_AIM_ASSIST = 0.75;
 const FOV_PLAY = 58, FOV_TITLE = 62;
 const TUTORIAL_KEY = 'knockdown-alley.tutorial.v1';
 const KIND_COLOR: Record<string, string> = { can: NEON.pink, bottle: NEON.green, target: NEON.cyan, bullseye: '#ffffff', bell: NEON.yellow, clear: NEON.yellow };
@@ -167,7 +172,11 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       const before = round.multiplier;
       const res = round.hit(kind as HitKind, throwId);
       if (res) {
-        tally.add(throwId, res, at, galleryClock);
+        const key = tally.add(throwId, res, at, galleryClock);
+        const cur = tally.current(key)!;
+        const main = (['bell', 'bullseye', 'bottle', 'target', 'can'] as HitKind[]).find((k) => cur.counts[k]) ?? 'can';
+        popups.upsert(key, new THREE.Vector3(cur.at.x, cur.at.y + 0.3, cur.at.z), `+${cur.points.toLocaleString()}`, KIND_COLOR[main], Math.min(0.95, 0.4 + cur.points / 2500), tallyLabel(cur));
+        if (cur.points >= 800 && cur.points - res.points < 800) shake.add(0.25);
         if (round.multiplier > before) { audio.play('combo', undefined, 1, 1 + round.multiplier * 0.15); ui.toast(`COMBO x${round.multiplier}`, 1.2); }
       }
       hitStop = Math.max(hitStop, kind === 'bell' ? 0.12 : kind === 'bullseye' ? 0.08 : 0.035);
@@ -264,7 +273,19 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     // On desktop the release instant is known exactly: add a sample at the event, so the estimator
     // sees the hand where it was let go rather than where it was at the last rendered frame.
     desktopHand.track(performance.now() / 1000, desktopHandWorld(handPoint));
+    const ball = desktopHand.held as Ball;
     throwFrom(desktopHand, -1, DESKTOP_GAIN);
+    if (ball.state !== 'tray' && ball.body.type === CANNON.Body.DYNAMIC) {
+      const v = ball.body.velocity;
+      const hs = Math.hypot(v.x, v.z);
+      camera.getWorldDirection(tmp);
+      const ah = Math.atan2(tmp.x, tmp.z), vh = Math.atan2(v.x, v.z);
+      let d = ah - vh;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      const h = vh + d * FLAT_AIM_ASSIST;
+      v.x = Math.sin(h) * hs;
+      v.z = Math.cos(h) * hs;
+    }
     handOffset.set(0, 0);
   };
   canvas.addEventListener('mousedown', (e) => {
@@ -600,7 +621,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     state = 'results';
     paused = false;
     dropHeld();
-    for (const t of tally.flush(Infinity, true)) spawnTally(t);
+    tally.flush(Infinity, true);
     if (document.pointerLockElement) document.exitPointerLock();
     looking = false;
     const r = round.result();
@@ -641,13 +662,6 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       if (throwsSession === 4) ui.toast('Press 2 or E for the bottles · 3 for ducks', 3.5);
       if (throwsSession === 9) ui.toast('Ring the far bell for 500!', 3);
     }
-  };
-
-  const spawnTally = (t: ReturnType<HitTally['flush']>[number]) => {
-    const main = (['bell', 'bullseye', 'bottle', 'target', 'can'] as HitKind[]).find((k) => t.counts[k]) ?? 'can';
-    const scale = Math.min(0.95, 0.38 + t.points / 3000);
-    popups.spawn(new THREE.Vector3(t.at.x, t.at.y + 0.25, t.at.z), `+${t.points.toLocaleString()}`, KIND_COLOR[main], scale, tallyLabel(t));
-    if (t.points >= 800) shake.add(0.2);
   };
 
   // ---------- menus ----------
@@ -716,12 +730,12 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     return new THREE.Vector3(p.x, p.y, p.z);
   };
   /** Throw a tray ball at a target with aim noise, scored like a player throw when a round runs. */
-  const botThrow = (s: number, aimSigma: number, fromCamera: boolean) => {
+  const botThrow = (s: number, aimSigma: number, fromCamera: boolean, fixed?: THREE.Vector3) => {
     const ball = gallery.trayBall(s);
     if (!ball) return;
     const from = fromCamera ? camera.localToWorld(new THREE.Vector3(0.18, -0.12, -0.45)) : new THREE.Vector3(STATIONS[s].pad.x + 0.15, 1.5, STATIONS[s].pad.z - 0.5);
     const T = 0.5 + botRng() * 0.12;
-    const to = botTarget(s, T);
+    const to = fixed ?? botTarget(s, T);
     to.x += gaussian(botRng) * aimSigma; to.y += gaussian(botRng) * aimSigma;
     const v = launchVelocity(from, to, to.z < -5 ? 0.95 : T);
     gallery.returnBall(ball);
@@ -863,7 +877,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       timing.physicsMs += 0.1 * (performance.now() - tp - timing.physicsMs);
       galleryClock += simDt;
       gallery.update(simDt);
-      for (const tl of tally.flush(galleryClock)) spawnTally(tl);
+      tally.flush(galleryClock); // closed tallies: their pop-ups already show the final total
       particles.update(dt);
       popups.update(dt);
       traces.update(dt);
@@ -930,6 +944,12 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     /** Test hook: skip the countdown. */
     skipCountdown() { round.tick(round.cfg.countdown + 0.01); },
     /** Test hook: a scripted, accurate throw at the current station (scores like a player throw). */
-    testThrow() { const n = gallery.balls.filter((b) => b.station === station && b.state === 'tray').length; if (!n) return false; botThrow(station, 0, true); return true; },
+    testThrow(center = false) {
+      const n = gallery.balls.filter((b) => b.station === station && b.state === 'tray').length;
+      if (!n) return false;
+      const c = STATIONS[0].cans!.shelf;
+      botThrow(station, 0, true, center && station === 0 ? new THREE.Vector3(c.x, c.y + 0.1, c.z) : undefined);
+      return true;
+    },
   };
 }

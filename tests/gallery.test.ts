@@ -136,7 +136,8 @@ describe('bottles, tallies and tutorial', () => {
     run(r, DEFAULT_ROUND.countdown + 0.01);
     const tally = new HitTally(0.35);
     const id = r.registerThrow();
-    for (let i = 0; i < 3; i++) tally.add(id, r.hit('can', id)!, { x: i, y: 1, z: 0 }, 0.1 * i);
+    for (let i = 0; i < 3; i++) expect(tally.add(id, r.hit('can', id)!, { x: i, y: 1, z: 0 }, 0.1 * i)).toBe(id);
+    expect(tally.current(id)!.points).toBe(300);
     expect(tally.flush(0.3)).toHaveLength(0);
     const [t] = tally.flush(0.6);
     expect(t.points).toBe(300);

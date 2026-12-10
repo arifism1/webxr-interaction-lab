@@ -63,23 +63,45 @@ export class Particles {
 
 /** Camera-facing text pop-ups ("+300 x3") that rise and fade. */
 export class Popups {
-  private items: { sprite: THREE.Sprite; age: number; life: number; vy: number; base: number }[] = [];
+  private items: { sprite: THREE.Sprite; age: number; life: number; vy: number; base: number; canvas: HTMLCanvasElement }[] = [];
   private readonly scene: THREE.Scene;
   constructor(scene: THREE.Scene) {
     this.scene = scene;
   }
 
-  spawn(at: THREE.Vector3, text: string, color = '#ffe66d', scale = 0.5, sub?: string): void {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 192;
+  private byKey = new Map<number, { sprite: THREE.Sprite; age: number; life: number; vy: number; base: number; canvas: HTMLCanvasElement }>();
+
+  /** Create or update the pop-up for `key` (e.g. one per throw), re-popping it on every update. */
+  upsert(key: number, at: THREE.Vector3, text: string, color: string, scale: number, sub?: string): void {
+    const it = this.byKey.get(key);
+    if (it && this.items.includes(it)) {
+      Popups.paint(it.canvas, text, color, sub);
+      (it.sprite.material as THREE.SpriteMaterial).map!.needsUpdate = true;
+      it.age = Math.min(it.age, 0.05);
+      it.base = Math.max(it.base, scale);
+      it.sprite.position.lerp(at, 0.5);
+      return;
+    }
+    this.spawn(at, text, color, scale, sub);
+    this.byKey.set(key, this.items[this.items.length - 1]);
+  }
+
+  private static paint(c: HTMLCanvasElement, text: string, color: string, sub?: string): void {
     const g = c.getContext('2d')!;
+    g.clearRect(0, 0, c.width, c.height);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '900 104px "Arial Black", Impact, system-ui, sans-serif';
     g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#140a24';
     g.shadowColor = color; g.shadowBlur = 24;
     g.strokeText(text, 256, sub ? 80 : 96);
     g.fillStyle = color; g.fillText(text, 256, sub ? 80 : 96);
-    if (sub) { g.font = '800 44px system-ui, sans-serif'; g.shadowBlur = 10; g.lineWidth = 8; g.strokeText(sub, 256, 160); g.fillStyle = '#ffffff'; g.fillText(sub, 256, 160); }
+    if (sub) { g.font = `800 ${sub.length > 22 ? 34 : 44}px system-ui, sans-serif`; g.shadowBlur = 10; g.lineWidth = 8; g.strokeText(sub, 256, 160); g.fillStyle = '#ffffff'; g.fillText(sub, 256, 160); }
+  }
+
+  spawn(at: THREE.Vector3, text: string, color = '#ffe66d', scale = 0.5, sub?: string): void {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 192;
+    Popups.paint(c, text, color, sub);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, toneMapped: false }));
@@ -87,7 +109,7 @@ export class Popups {
     sprite.position.copy(at);
     sprite.scale.set(scale * 2.67, scale, 1);
     this.scene.add(sprite);
-    this.items.push({ sprite, age: 0, life: 1.1, vy: 0.6, base: scale });
+    this.items.push({ sprite, age: 0, life: 1.5, vy: 0.55, base: scale, canvas: c });
   }
 
   update(dt: number): void {
@@ -105,6 +127,7 @@ export class Popups {
         (it.sprite.material as THREE.SpriteMaterial).map?.dispose();
         it.sprite.material.dispose();
         this.items.splice(i, 1);
+        for (const [k, v] of this.byKey) if (v === it) this.byKey.delete(k);
       }
     }
   }

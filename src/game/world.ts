@@ -43,7 +43,10 @@ export function neonSign(text: string, color: string, width = 2, sub?: string): 
   const W = 1024, H = sub ? 384 : 256;
   const tex = canvasTex(W, H, (g) => {
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `900 ${sub ? 150 : 170}px "Arial Black", Impact, system-ui, sans-serif`;
+    let size = sub ? 150 : 170;
+    g.font = `900 ${size}px "Arial Black", Impact, system-ui, sans-serif`;
+    const tw = g.measureText(text).width;
+    if (tw > W * 0.88) { size = Math.floor((size * W * 0.88) / tw); g.font = `900 ${size}px "Arial Black", Impact, system-ui, sans-serif`; }
     for (const [blur, alpha] of [[60, 0.9], [30, 1], [10, 1]] as const) {
       g.shadowColor = color; g.shadowBlur = blur; g.globalAlpha = alpha;
       g.strokeStyle = color; g.lineWidth = 10; g.strokeText(text, W / 2, sub ? 130 : H / 2);
