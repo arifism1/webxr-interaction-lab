@@ -30,8 +30,12 @@ function overlay(fragment: string): THREE.Mesh<THREE.PlaneGeometry, THREE.Shader
 }
 
 export class LocomotionRig {
-  mode: RigMode = 'smooth';
+  // Defaults follow the benchmark decisions (results/summary.json): teleport by default; the
+  // smooth option uses the vignette and snap turning.
+  mode: RigMode = 'teleport';
   vignetteOn = true;
+  /** Snap turning (true) or continuous thumbstick turning (false) for the right stick. */
+  snapTurn = true;
   /** Smoothed fraction of the view covered by the vignette. */
   coverage = 0;
   readonly rig: THREE.Group;

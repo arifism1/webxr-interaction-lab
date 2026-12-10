@@ -49,7 +49,7 @@ export class Hud {
       <div class="row">physics <b>${t.physicsMs.toFixed(2)}</b> ms <span class="dim">·</span> render() <b>${t.renderMs.toFixed(2)}</b> ms</div>
       <div class="row">draw calls <b>${info.calls}</b> <span class="dim">·</span> tris <b>${info.triangles.toLocaleString()}</b> <span class="dim">· ${xr}</span></div>
       <div class="row">estimator <b class="acc">${s.estimator}</b> <span class="dim">[E]</span></div>
-      <div class="row">locomotion <b>${s.locomotion}</b> <span class="dim">[T/V]</span></div>
+      <div class="row">locomotion <b>${s.locomotion}</b> <span class="dim">[T/V/G]</span></div>
       <div class="row">last throw <b>${s.lastThrow}</b></div>
       <div class="row">hits <b>${s.hits}</b>/${s.throws} <span class="dim">·</span> score <b>${s.score}</b></div>
       ${s.message ? `<div class="row msg">${s.message}</div>` : ''}`;

@@ -50,6 +50,9 @@ export function runLab(): void {
   const { props } = buildRoom(scene, world);
   const traces = new TraceLayer(scene);
   const loco = new LocomotionRig(scene, rig, camera);
+  if (params.get('loco') === 'smooth') loco.mode = 'smooth';
+  if (params.get('vignette') === '0') loco.vignetteOn = false;
+  if (params.get('turn') === 'smooth') loco.snapTurn = false;
   const hud = new Hud(renderer);
 
   let estimator = estimatorByName(params.get('estimator') ?? DEFAULT_ESTIMATOR);
@@ -121,6 +124,7 @@ export function runLab(): void {
     if (e.code === 'KeyE') cycleEstimator();
     if (e.code === 'KeyT') toggleMode();
     if (e.code === 'KeyV') loco.vignetteOn = !loco.vignetteOn;
+    if (e.code === 'KeyG') loco.snapTurn = !loco.snapTurn;
     if (e.code === 'KeyF') fireScripted();
     if (e.code === 'KeyR') { props.forEach(resetProp); state.hits = state.throws = state.score = 0; }
   });
@@ -234,7 +238,7 @@ export function runLab(): void {
           if (landing) { loco.teleportTo(landing); xrHands.forEach((h) => h.clearHistory()); } else loco.hideArc();
         }
       } else if (src.handedness === 'right') {
-        if (loco.mode === 'smooth') {
+        if (loco.mode === 'smooth' && !loco.snapTurn) {
           if (Math.abs(ax) > 0.15) loco.smooth(new THREE.Vector3(), -ax * DEFAULT_LOCO.turnRate, dt);
         } else if (stick.snapArmed && Math.abs(ax) > 0.7) {
           loco.turn(-Math.sign(ax) * DEFAULT_LOCO.snapAngle);
@@ -330,7 +334,7 @@ export function runLab(): void {
     loco.update(dt);
     messageT -= dt;
     if (messageT <= 0) state.message = '';
-    state.locomotion = loco.mode === 'smooth' ? `smooth${loco.vignetteOn ? ' + vignette' : ''}` : 'teleport';
+    state.locomotion = loco.mode === 'smooth' ? `smooth${loco.vignetteOn ? ' + vignette' : ''}${loco.snapTurn ? ' + snap turn' : ''}` : 'teleport';
 
     const tRender = performance.now();
     renderer.render(scene, camera);
