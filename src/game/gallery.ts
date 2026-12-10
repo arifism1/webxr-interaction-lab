@@ -274,6 +274,14 @@ export class Gallery {
     return this.balls.find((b) => b.station === station && b.state === 'tray') ?? null;
   }
 
+  /** Position of a can that is still standing (for the scripted thrower), or null. */
+  standingCan(): THREE.Vector3 | null {
+    const i = this.canIsDown.findIndex((d) => !d);
+    if (i < 0) return null;
+    const b = this.canBodies[i].position;
+    return new THREE.Vector3(b.x, b.y, b.z);
+  }
+
   get cansStanding(): number {
     return this.canIsDown.filter((d) => !d).length;
   }
@@ -296,7 +304,7 @@ export class Gallery {
         this.testDucks(b, cur);
         this.testBell(b, cur);
         const age = this.time - b.thrownAt;
-        const out = p.y < -1 || Math.abs(p.x) > 6 || p.z < -9 || p.z > 4;
+        const out = !Number.isFinite(p.x + p.y + p.z) || p.y < -0.2 || Math.abs(p.x) > 6.5 || p.z < -8.5 || p.z > 4.5 || p.y > 6;
         if (out || age > 4 || (age > 1.2 && b.body.velocity.length() < 0.15)) this.returnBall(b);
       }
       b.prev.set(p.x, p.y, p.z);

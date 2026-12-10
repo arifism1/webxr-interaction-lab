@@ -13,6 +13,8 @@ export interface Settings {
 }
 
 export interface BestEntry {
+  id: number;
+  initials: string;
   score: number;
   stars: number;
   accuracy: number;
@@ -20,8 +22,11 @@ export interface BestEntry {
   date: string;
 }
 
+export type Mode = 'classic' | 'rush';
 const SETTINGS_KEY = 'knockdown-alley.settings.v1';
-const BEST_KEY = 'knockdown-alley.best.v1';
+const bestKey = (mode: Mode) => `knockdown-alley.best.${mode}.v2`;
+const INITIALS_KEY = 'knockdown-alley.initials.v1';
+const ACH_KEY = 'knockdown-alley.achievements.v1';
 
 export const DEFAULT_SETTINGS: Settings = { master: 0.8, music: 0.5, sfx: 0.9, vignette: true, snapTurn: true, hint: true, overlay: false, shake: true };
 
@@ -33,18 +38,19 @@ function read<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
+const write = (key: string, v: unknown) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } };
 
 export function loadSettings(): Settings {
   return read(SETTINGS_KEY, DEFAULT_SETTINGS);
 }
 
 export function saveSettings(s: Settings): void {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* private mode */ }
+  write(SETTINGS_KEY, s);
 }
 
-export function loadBest(): BestEntry[] {
+export function loadBest(mode: Mode = 'classic'): BestEntry[] {
   try {
-    const raw = localStorage.getItem(BEST_KEY);
+    const raw = localStorage.getItem(bestKey(mode));
     const list = raw ? (JSON.parse(raw) as BestEntry[]) : [];
     return Array.isArray(list) ? list : [];
   } catch {
@@ -52,9 +58,28 @@ export function loadBest(): BestEntry[] {
   }
 }
 
-/** Insert a result; returns the rank in the top 5 (0 = new best) or -1. */
-export function recordBest(e: BestEntry): number {
-  const { list, rank } = insertBest(loadBest(), e, 5);
-  try { localStorage.setItem(BEST_KEY, JSON.stringify(list)); } catch { /* private mode */ }
+/** Insert a result into the mode's top 10; returns the rank (0 = new best) or -1. */
+export function recordBest(mode: Mode, e: BestEntry): number {
+  const { list, rank } = insertBest(loadBest(mode), e, 10);
+  write(bestKey(mode), list);
   return rank;
+}
+
+/** Change the initials of a saved entry (entered after the results appear). */
+export function setInitials(mode: Mode, id: number, initials: string): void {
+  const list = loadBest(mode).map((e) => (e.id === id ? { ...e, initials } : e));
+  write(bestKey(mode), list);
+  try { localStorage.setItem(INITIALS_KEY, initials); } catch { /* ignore */ }
+}
+
+export function lastInitials(): string {
+  try { return localStorage.getItem(INITIALS_KEY) ?? 'YOU'; } catch { return 'YOU'; }
+}
+
+export function loadAchievements(): Set<string> {
+  try { return new Set(JSON.parse(localStorage.getItem(ACH_KEY) ?? '[]') as string[]); } catch { return new Set(); }
+}
+
+export function saveAchievements(s: Set<string>): void {
+  write(ACH_KEY, [...s]);
 }

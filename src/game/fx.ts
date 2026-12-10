@@ -79,10 +79,16 @@ export class Popups {
       (it.sprite.material as THREE.SpriteMaterial).map!.needsUpdate = true;
       it.age = Math.min(it.age, 0.05);
       it.base = Math.max(it.base, scale);
-      it.sprite.position.lerp(at, 0.5);
+      it.sprite.position.x += (at.x - it.sprite.position.x) * 0.5;
       return;
     }
-    this.spawn(at, text, color, scale, sub);
+    // Stack above any live pop-up nearby so consecutive throws do not print over each other.
+    const pos = at.clone();
+    for (let k = 0; k < 4; k++) {
+      if (!this.items.some((o) => o.age < o.life * 0.8 && o.sprite.position.distanceTo(pos) < 0.22)) break;
+      pos.y += 0.2;
+    }
+    this.spawn(pos, text, color, scale, sub);
     this.byKey.set(key, this.items[this.items.length - 1]);
   }
 

@@ -299,6 +299,14 @@ if (sceneRaw) {
     limit: { value: budget, label: '13.9 ms (72 Hz)' },
     digits: 2,
   }));
+  const tuneP95 = ci(rows.filter((r) => TUNING.includes(r.seed)).map((r) => r.workMsP95));
+  const heldP95 = ci(rows.filter((r) => HELDOUT.includes(r.seed)).map((r) => r.workMsP95));
+  const fits = (x) => x.n > 0 && x.hi < budget;
+  summary.decisions.push({
+    title: 'Shipped scene budget',
+    choice: fits(tuneP95) ? `ships within the ${budget.toFixed(1)} ms budget (static scenery merged, repeats instanced)` : `over the ${budget.toFixed(1)} ms budget at p95: needs more batching`,
+    evidence: `Rule: the upper 95% CI of per-seed p95 frame work must stay under ${budget.toFixed(1)} ms on the tuning seeds. Tuning p95 ${f(tuneP95, 2)} ms, held-out p95 ${f(heldP95, 2)} ms${heldP95.n === 0 ? ' (no held-out seeds in this run)' : fits(heldP95) === fits(tuneP95) ? ' (held-out agrees)' : ' (held-out disagrees)'}; ${f(st('drawCallsMean'), 0)} draw calls per frame with ${f(st('staticMeshesBefore'), 0)} static meshes merged into ${f(st('staticMeshesAfter'), 0)}. Measured on a desktop GPU, so the draw-call count is the part that transfers to a standalone headset.`,
+  });
   summary.headline.push({
     label: 'Shipped scene',
     value: `${f(st('drawCallsMean'), 0)} draw calls, ${f(wm, 2)} ms work per frame`,

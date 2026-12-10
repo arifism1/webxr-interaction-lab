@@ -9,18 +9,19 @@ import { estimatorByName } from '../sim/throwEstimators.ts';
 import { launchVelocity, sampleFlight } from '../sim/ballistics.ts';
 import { DEFAULT_LOCO } from '../sim/locomotion.ts';
 import { mulberry32, gaussian, type Rng } from '../sim/rng.ts';
-import { Round, HitTally, tallyLabel, Tutorial, type HitKind, type RoundEvent } from '../sim/gallery/rules.ts';
-import { STATIONS, BELL, pyramid, railPosition, bottlePositions } from '../sim/gallery/stations.ts';
+import { Round, HitTally, tallyLabel, Tutorial, DEFAULT_ROUND, RUSH_ROUND, type HitKind, type RoundEvent } from '../sim/gallery/rules.ts';
+import { newlyUnlocked, type RoundStats } from '../sim/gallery/achievements.ts';
+import { STATIONS, BELL, pyramid, railPosition, bottlePositions, hotStation, stationOfKind } from '../sim/gallery/stations.ts';
 import { DEFAULT_ESTIMATOR } from '../app/lab.ts';
 import { Hand, TraceLayer } from '../app/throwing.ts';
 import { LocomotionRig } from '../app/locomotionRig.ts';
-import { buildWorld, HALL, NEON } from './world.ts';
+import { buildWorld, neonSign, HALL, NEON } from './world.ts';
 import { Gallery, type Ball } from './gallery.ts';
 import { AudioEngine } from './audio.ts';
 import { Particles, Popups, Shake } from './fx.ts';
 import { UI } from './ui.ts';
 import { VRPanel, type PanelButton } from './vrpanel.ts';
-import { loadSettings, saveSettings, loadBest, recordBest, type Settings } from './settings.ts';
+import { loadSettings, saveSettings, loadBest, recordBest, setInitials, lastInitials, loadAchievements, saveAchievements, type Settings, type Mode } from './settings.ts';
 
 type State = 'loading' | 'title' | 'tutorial' | 'playing' | 'results';
 
@@ -34,7 +35,7 @@ const TOUCH_PER_PX = 0.004;
  * so the horizontal heading is pulled this far toward where the crosshair points. VR is untouched.
  */
 const FLAT_AIM_ASSIST = 0.75;
-const FOV_PLAY = 58, FOV_TITLE = 62;
+const FOV_PLAY = 58, FOV_TITLE = 55;
 const TUTORIAL_KEY = 'knockdown-alley.tutorial.v1';
 const KIND_COLOR: Record<string, string> = { can: NEON.pink, bottle: NEON.green, target: NEON.cyan, bullseye: '#ffffff', bell: NEON.yellow, clear: NEON.yellow };
 
@@ -130,7 +131,14 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
   const popups = new Popups(scene);
   const shake = new Shake();
   const traces = new TraceLayer(scene);
-  const round = new Round();
+  let round = new Round();
+  let mode: Mode = 'classic';
+  const rushSeed = Math.floor(Date.now() / 86400000); // the hot-station schedule changes daily
+  let hotIdx = -1;
+  const stats = { maxCans: 0, bottleClears: 0, maxMult: 1, stations: new Set<number>() };
+  const hotSign = neonSign('HOT x2', NEON.yellow, 1.1);
+  hotSign.visible = false;
+  scene.add(hotSign);
   const tally = new HitTally(0.35);
   const tutorial = new Tutorial();
   const estimator = estimatorByName(params.get('estimator') ?? DEFAULT_ESTIMATOR);
@@ -171,12 +179,17 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       }
       if (state === 'tutorial' && tutorial.advance('hit')) tutorialPrompt();
       const before = round.multiplier;
-      const res = round.hit(kind as HitKind, throwId);
+      const factor = mode === 'rush' && stationOfKind(kind) === hotIdx ? 2 : 1;
+      const res = round.hit(kind as HitKind, throwId, factor);
+      if (res && stationOfKind(kind) >= 0) stats.stations.add(stationOfKind(kind));
+      if (res?.timeBonus) popups.spawn(at.clone().add(new THREE.Vector3(0.25, 0.55, 0)), `+${res.timeBonus}s`, NEON.cyan, 0.16);
       if (res) {
         const key = tally.add(throwId, res, at, galleryClock);
         const cur = tally.current(key)!;
         const main = (['bell', 'bullseye', 'bottle', 'target', 'can'] as HitKind[]).find((k) => cur.counts[k]) ?? 'can';
-        popups.upsert(key, new THREE.Vector3(cur.at.x, cur.at.y + 0.3, cur.at.z), `+${cur.points.toLocaleString()}`, KIND_COLOR[main], Math.min(0.95, 0.4 + cur.points / 2500), tallyLabel(cur));
+        // Small and above the target, so the topple itself stays visible.
+        popups.upsert(key, new THREE.Vector3(cur.at.x, Math.max(cur.at.y, 1.0) + 0.55, cur.at.z), `+${cur.points.toLocaleString()}`, KIND_COLOR[main], Math.min(0.42, 0.2 + cur.points / 6000), tallyLabel(cur));
+        if (state === 'playing') { stats.maxCans = Math.max(stats.maxCans, cur.counts.can ?? 0); stats.maxMult = Math.max(stats.maxMult, round.multiplier); }
         if (cur.points >= 800 && cur.points - res.points < 800) shake.add(0.25);
         if (round.multiplier > before) { audio.play('combo', undefined, 1, 1 + round.multiplier * 0.15); ui.toast(`COMBO x${round.multiplier}`, 1.2); }
       }
@@ -187,11 +200,12 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       if (kind === 'bell') ui.big('DING!', 0.9);
     },
     clear(at, what) {
+      if (state === 'playing' && what === 'bottles') stats.bottleClears++;
       particles.burst(at, NEON.yellow, 90, 4, 0.025);
       particles.burst(at, what === 'cans' ? NEON.pink : NEON.green, 60, 3, 0.02);
       audio.play('clear', at);
       const res = round.hit('clear', null);
-      if (res) popups.spawn(at.clone().add(new THREE.Vector3(0, 0.4, 0)), 'CLEAR!', NEON.yellow, 0.7, `+${res.points}`);
+      if (res) popups.spawn(at.clone().add(new THREE.Vector3(0, 0.6, 0)), 'CLEAR!', NEON.yellow, 0.45, `+${res.points}`);
       shake.add(0.35);
     },
     impact(kind, at, speed) {
@@ -253,6 +267,11 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
   const moveHand = (dx: number, dy: number, k: number) => {
     handOffset.x = THREE.MathUtils.clamp(handOffset.x + dx * k, -0.45, 0.45);
     handOffset.y = THREE.MathUtils.clamp(handOffset.y - dy * k, -0.3, 1.3);
+    // Sample the virtual hand on input events too (rate-limited to ~120 Hz), so a flick is captured
+    // even when rendering is slow; frame samples still cover the moments with no input.
+    const nowS = performance.now() / 1000;
+    const last = desktopHand.history[desktopHand.history.length - 1];
+    if (!last || nowS - last.t >= 0.008) desktopHand.track(nowS, desktopHandWorld(handPoint));
   };
   addEventListener('mousemove', (e) => {
     if (!looking || renderer.xr.isPresenting || paused || performance.now() - lastTouch < 800) return;
@@ -300,7 +319,11 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     if (!looking) { lockPointer(); return; }
     if (e.button === 0 && !desktopHand.held) grabDesktop();
   });
-  addEventListener('mouseup', (e) => { if (e.button === 0 && performance.now() - lastTouch > 800) releaseDesktop(); });
+  addEventListener('mouseup', (e) => {
+    if (e.button !== 0 || performance.now() - lastTouch < 800) return;
+    if (paused) { dropHeld(); return; } // never throw from behind the pause menu
+    releaseDesktop();
+  });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---------- touch: drag to look, swipe up from the lower part of the screen to throw ----------
@@ -331,10 +354,12 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
   canvas.addEventListener('pointerup', touchEnd);
   canvas.addEventListener('pointercancel', touchEnd);
 
-  const throwFrom = (hand: Hand, handIndex: number, gain: number) => {
+  const throwFrom = (hand: Hand, handIndex: number, gain: number, override?: THREE.Vector3) => {
     const ball = hand.held as Ball | null;
     const rec = hand.release(estimator, gain);
     if (!rec || !ball) return;
+    if (override) { ball.body.velocity.set(override.x, override.y, override.z); ball.inFlight = true; rec.speed = override.length(); }
+    lastRelease = { speed: rec.speed, samples: hand.history.map((h) => [+h.t.toFixed(3), +h.p.x.toFixed(3), +h.p.y.toFixed(3), +h.p.z.toFixed(3)]) };
     if (rec.speed < 0.8) { audio.play('bounce', ball.mesh.position, 0.3); return; }
     const id = round.registerThrow();
     ball.throwId = id;
@@ -352,6 +377,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     else onboarding('thrown');
   };
   let lastThrowInfo = { speed: 0, samples: 0 };
+  let lastRelease: { speed: number; samples: number[][] } = { speed: 0, samples: [] };
 
   // ---------- trajectory hint (desktop and touch) ----------
   const HINT_N = 48;
@@ -365,7 +391,8 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     if (!desktopHand.held || renderer.xr.isPresenting) { hint.visible = false; ui.power(null); return; }
     const h = desktopHand.history;
     let v: THREE.Vector3 | null = null;
-    if (h.length >= estimator.window + 1) { const e = estimator.estimate(h); v = new THREE.Vector3(e.x, e.y, e.z).multiplyScalar(DESKTOP_GAIN); }
+    if (pad.using) v = padVelocity();
+    else if (h.length >= estimator.window + 1) { const e = estimator.estimate(h); v = new THREE.Vector3(e.x, e.y, e.z).multiplyScalar(DESKTOP_GAIN); }
     const live = v !== null && v.length() > 1.5;
     if (!live) {
       camera.getWorldDirection(tmp);
@@ -385,6 +412,45 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     mat.opacity = live ? 0.95 : 0.35;
     mat.color.set(live ? NEON.yellow : NEON.cyan);
     hint.visible = true;
+  };
+
+  // ---------- gamepad on desktop: right stick looks, hold RT to grab and charge, release to throw ----------
+  // The pad has no hand motion to estimate, so it throws along the crosshair with a charged speed.
+  const pad = { using: false, charge: 0, prev: [false, false, false, false, false, false] };
+  const padVelocity = () => {
+    const power = 0.5 - 0.5 * Math.cos(pad.charge * 2.4); // ping-pongs 0..1 while held
+    camera.getWorldDirection(tmp);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
+    return tmp.clone().multiplyScalar(0.9).addScaledVector(up, 0.42).normalize().multiplyScalar(4 + 10 * power);
+  };
+  const pollPad = (dt: number) => {
+    if (renderer.xr.isPresenting || attract || !navigator.getGamepads) return;
+    const gp = [...navigator.getGamepads()].find((g) => g && g.connected && g.mapping === 'standard');
+    if (!gp) return;
+    const ax = (i: number) => (Math.abs(gp.axes[i] ?? 0) > 0.15 ? gp.axes[i] : 0);
+    const btn = (i: number) => gp.buttons[i]?.pressed ?? false;
+    const now = [btn(0), btn(9), btn(4), btn(5), (gp.buttons[7]?.value ?? 0) > 0.4 || btn(7), btn(1)];
+    const rt = now[4];
+    const edge = (i: number) => now[i] && !pad.prev[i];
+    audio.unlock();
+    if (edge(1) && canPlay()) setPaused(!paused);
+    if (edge(0)) {
+      if (paused) { ui.modal('m-pause', false); paused = false; }
+      else if (state === 'title' && !ui.anyModal()) play();
+      else if (state === 'results') { saveInitials(); startRound(); }
+    }
+    if (edge(5) && state === 'results') { saveInitials(); toTitle(); }
+    if (canPlay() && !paused) {
+      looking = true;
+      yaw -= ax(2) * 2.4 * dt;
+      pitch = THREE.MathUtils.clamp(pitch - ax(3) * 1.8 * dt, -1.3, 1.3);
+      if (edge(2)) goStation(station - 1);
+      if (edge(3)) goStation(station + 1);
+      if (edge(4) && !desktopHand.held) { grabDesktop(); pad.using = Boolean(desktopHand.held); pad.charge = 0; }
+      if (rt && pad.using && desktopHand.held) pad.charge += dt;
+      if (!rt && pad.prev[4] && pad.using && desktopHand.held) { throwFrom(desktopHand, -1, 1, padVelocity()); pad.using = false; }
+    }
+    pad.prev = now;
   };
 
   // ---------- XR controllers ----------
@@ -462,12 +528,13 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     if (paused) panel.set('PAUSED', ['Point and pull the trigger'], [b('resume', 'RESUME', 262, 300, 500, 120, NEON.pink), ...opts]);
     else if (state === 'results') {
       const r = round.result();
-      panel.set(`${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}  ${r.score.toLocaleString()}`, [`accuracy ${Math.round(r.accuracy * 100)}% · best combo ${r.bestCombo} · ${r.throws} throws`, `best ${(loadBest()[0]?.score ?? 0).toLocaleString()}`], [b('play', 'PLAY AGAIN', 262, 300, 500, 120, NEON.pink), ...opts]);
-    } else panel.set('KNOCKDOWN ALLEY', ['Grab a ball or press PLAY', loadBest()[0] ? `best ${loadBest()[0].score.toLocaleString()}` : '60 seconds · 3 stations · 1 bell'], [b('play', 'PLAY', 80, 300, 420, 120, NEON.pink), b('tutorial', 'TUTORIAL', 524, 300, 420, 120, NEON.yellow), ...opts]);
+      panel.set(`${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}  ${r.score.toLocaleString()}`, [`${mode.toUpperCase()} · accuracy ${Math.round(r.accuracy * 100)}% · best combo ${r.bestCombo}`, `top score ${(loadBest(mode)[0]?.score ?? 0).toLocaleString()}`], [b('play', 'PLAY AGAIN', 262, 300, 500, 120, NEON.pink), ...opts]);
+    } else panel.set('KNOCKDOWN ALLEY', ['Grab a ball or press PLAY', loadBest()[0] ? `best ${loadBest()[0].score.toLocaleString()}` : '60 seconds · 3 stations · 1 bell'], [b('play', 'CLASSIC', 50, 300, 290, 120, NEON.pink), b('rush', 'RUSH', 367, 300, 290, 120, NEON.yellow), b('tutorial', 'TUTORIAL', 684, 300, 290, 120, NEON.cyan), ...opts]);
   };
   const panelClick = (id: string) => {
     audio.play('click');
     if (id === 'play') startRound();
+    if (id === 'rush') startRound('rush');
     if (id === 'tutorial') startTutorial();
     if (id === 'resume') setPaused(false);
     if (id === 'turn') { settings.snapTurn = !settings.snapTurn; ui.syncSetting('snapTurn', settings.snapTurn); applySettings(); }
@@ -576,9 +643,13 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
   };
   const dropHeld = () => { for (const h of [desktopHand, ...xrHands]) if (h.held) { const b = h.held as Ball; h.release(estimator); gallery.returnBall(b); } };
   const resetStations = () => { gallery.resetBalls(); gallery.rebuildCans(); gallery.rebuildBottles(); };
-  const startRound = () => {
+  const startRound = (m?: Mode) => {
     audio.unlock();
-    if (!benchScene) audio.startMusic();
+    if (m) mode = m;
+    round = new Round(mode === 'rush' ? RUSH_ROUND : DEFAULT_ROUND);
+    Object.assign(stats, { maxCans: 0, bottleClears: 0, maxMult: 1, stations: new Set<number>() });
+    hotIdx = -1;
+    if (!benchScene) { audio.startMusic(); audio.startAmbience(); }
     ui.closeModals();
     ui.screen('play');
     state = 'playing';
@@ -596,6 +667,8 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
   const startTutorial = () => {
     audio.unlock();
     audio.startMusic();
+    audio.startAmbience();
+    round = new Round(DEFAULT_ROUND);
     ui.closeModals();
     ui.screen('play');
     state = 'tutorial';
@@ -631,8 +704,15 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     if (document.pointerLockElement) document.exitPointerLock();
     looking = false;
     const r = round.result();
-    const rank = attract ? -1 : recordBest({ score: r.score, stars: r.stars, accuracy: r.accuracy, bestCombo: r.bestCombo, date: new Date().toISOString().slice(0, 10) });
-    audio.play('end');
+    lastEntryId = Date.now();
+    const rank = attract ? -1 : recordBest(mode, { id: lastEntryId, initials: lastInitials(), score: r.score, stars: r.stars, accuracy: r.accuracy, bestCombo: r.bestCombo, date: new Date().toISOString().slice(0, 10) });
+    ui.initials(rank >= 0 && r.score > 0 && !renderer.xr.isPresenting, lastInitials());
+    const rs: RoundStats = { mode, score: r.score, throws: r.throws, accuracy: r.accuracy, maxMultiplier: stats.maxMult, bellHits: r.hits.bell, bullseyes: r.hits.bullseye, maxCansOneThrow: stats.maxCans, bottleClears: stats.bottleClears, stationsScored: [...stats.stations], survived: round.elapsed };
+    const got = attract ? [] : newlyUnlocked(rs, achievements);
+    got.forEach((a, i) => { achievements.add(a.id); setTimeout(() => { ui.toast(`🏆 ${a.name}: ${a.desc}`, 3); audio.play('hot'); }, 1600 + i * 1800); });
+    if (got.length) saveAchievements(achievements);
+    ui.newAchievements(got.map((a) => a.name));
+    audio.play(rank === 0 && r.score > 0 ? 'best' : 'end');
     ui.prompt('');
     ui.power(null);
     hint.visible = false;
@@ -653,7 +733,10 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     if (document.pointerLockElement) document.exitPointerLock();
     refreshPanel();
   };
-  const bestLine = () => { const b = loadBest()[0]; return b ? `Best ${b.score.toLocaleString()} · ${'★'.repeat(b.stars)}${'☆'.repeat(3 - b.stars)}` : 'No best score yet'; };
+  const bestLine = () => { const b = loadBest('classic')[0], rr = loadBest('rush')[0]; return b || rr ? `Best: classic ${b ? `${b.initials} ${b.score.toLocaleString()}` : '-'} · rush ${rr ? `${rr.initials} ${rr.score.toLocaleString()}` : '-'}` : 'No best score yet'; };
+  let lastEntryId = 0;
+  const achievements = loadAchievements();
+  const saveInitials = () => { if (!document.getElementById('r-init')!.hidden) { setInitials(mode, lastEntryId, ui.initialsValue()); ui.initials(false); } };
   const tutorialDone = () => { try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch { return true; } };
 
   // Light onboarding during real rounds (the tutorial covers the basics in depth).
@@ -681,20 +764,24 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
   };
   ui.bindSettings(settings, applySettings);
   applySettings();
-  const play = () => { audio.play('click'); lockPointer(); if (tutorialDone()) startRound(); else startTutorial(); };
-  ui.on('b-play', play);
+  const play = () => { audio.play('click'); lockPointer(); if (tutorialDone()) startRound('classic'); else startTutorial(); };
+  ui.on('b-play', () => { mode = 'classic'; play(); });
+  ui.on('b-rush', () => { audio.play('click'); lockPointer(); startRound('rush'); });
+  ui.on('b-ach', () => { audio.unlock(); audio.play('click'); ui.achievements(achievements); ui.modal('m-ach'); });
+  ui.on('r-init-save', () => { audio.play('click'); saveInitials(); ui.toast('Saved to the Top 10', 1.5); });
+  document.querySelectorAll<HTMLElement>('#m-best .tab').forEach((t) => t.addEventListener('click', (e) => { e.stopPropagation(); const m = t.dataset.mode as Mode; ui.bests(loadBest(m), m, lastEntryId); }));
   ui.on('b-tut', () => { audio.play('click'); lockPointer(); startTutorial(); });
   ui.on('b-how', () => { audio.unlock(); audio.play('click'); ui.modal('m-how'); });
   ui.on('b-set', () => { audio.unlock(); audio.play('click'); ui.modal('m-set'); });
-  ui.on('b-best', () => { audio.unlock(); audio.play('click'); ui.bests(loadBest()); ui.modal('m-best'); });
+  ui.on('b-best', () => { audio.unlock(); audio.play('click'); ui.bests(loadBest(mode), mode, lastEntryId); ui.modal('m-best'); });
   ui.on('b-cred', () => { audio.unlock(); audio.play('click'); ui.modal('m-cred'); });
   ui.on('b-vr', () => { audio.unlock(); vrButton.click(); });
   ui.on('p-resume', () => { audio.play('click'); ui.modal('m-pause', false); paused = false; lockPointer(); });
   ui.on('p-restart', () => { audio.play('click'); lockPointer(); startRound(); });
   ui.on('p-set', () => { audio.play('click'); ui.modal('m-set'); });
   ui.on('p-quit', () => { audio.play('click'); toTitle(); });
-  ui.on('r-again', () => { audio.play('click'); lockPointer(); startRound(); });
-  ui.on('r-menu', () => { audio.play('click'); toTitle(); });
+  ui.on('r-again', () => { audio.play('click'); saveInitials(); lockPointer(); startRound(); });
+  ui.on('r-menu', () => { audio.play('click'); saveInitials(); toTitle(); });
   ui.on('t-prev', () => { if (canPlay() && !paused) goStation(station - 1); });
   ui.on('t-next', () => { if (canPlay() && !paused) goStation(station + 1); });
   ui.on('t-pause', () => setPaused(!paused));
@@ -712,7 +799,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
         if (e.code === 'KeyQ') goStation(station - 1);
         if (e.code === 'KeyE') goStation(station + 1);
       }
-    } else if (state === 'results' && (e.code === 'KeyR' || e.code === 'Enter')) { lockPointer(); startRound(); }
+    } else if (state === 'results' && (e.code === 'KeyR' || e.code === 'Enter')) { if (document.activeElement?.id === 'r-init-in') { saveInitials(); return; } saveInitials(); lockPointer(); startRound(); }
     else if (state === 'title' && e.code === 'Enter' && !ui.anyModal()) play();
     if (e.code === 'Escape' && ui.anyModal() && !canPlay()) ui.closeModals();
   });
@@ -806,7 +893,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
   renderer.compile(scene, camera);
   ui.progress(1, 'ready');
   await nextFrame();
-  if (attract) { ui.screen('play'); startRound(); round.tick(round.cfg.countdown + 0.01); } else toTitle();
+  if (attract) { ui.screen('play'); startRound(); round.tick(round.cfg.countdown + 0.01); botNext = 0.5; } else toTitle();
 
   // ---------- main loop ----------
   let prev = performance.now();
@@ -827,11 +914,12 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       if (Math.abs(camera.fov - targetFov) > 0.05) { camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
       if (state === 'title' || state === 'loading') {
         titleT += dt;
-        // Slow, level lateral dolly from the back of the hall; no roll, constant small pitch.
-        rig.position.set(0, 0, 3.5);
+        // Slow, level dolly just behind the centre counter, tilted up a touch: the booth posts and
+        // awnings stay out of frame and the logo sits over the dark far wall above the prize shelves.
+        rig.position.set(0, 0, 1.45);
         rig.rotation.y = 0;
-        camera.position.set(Math.sin(titleT * 0.09) * 2.6, 1.7, 0);
-        camera.quaternion.setFromEuler(new THREE.Euler(-0.07, Math.sin(titleT * 0.09) * -0.1, 0, 'YXZ'));
+        camera.position.set(Math.sin(titleT * 0.12) * 0.32, 1.7, Math.sin(titleT * 0.07) * 0.12);
+        camera.quaternion.setFromEuler(new THREE.Euler(0.2, Math.sin(titleT * 0.12) * -0.05, 0, 'YXZ'));
       } else {
         camera.position.set(0, 1.6, 0);
         if (attract) {
@@ -846,22 +934,45 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       }
     }
 
+    if (!canPlay() || paused) pollPad(dt);
     if (live) {
       const events: RoundEvent[] = state === 'playing' ? round.tick(dt) : [];
       for (const e of events) {
         if (e.type === 'countdown') { ui.big(String(e.value)); audio.play('count'); sbMessage = String(e.value); }
-        if (e.type === 'go') { ui.big('GO!'); audio.play('go'); sbMessage = 'GO!'; setTimeout(() => { if (state === 'playing') sbMessage = ''; }, 900); }
-        if (e.type === 'warning') audio.play('warn', undefined, 1, e.secondsLeft <= 3 ? 1.3 : 1);
+        if (e.type === 'go') { ui.big('GO!'); audio.play('dingding'); sbMessage = 'GO!'; setTimeout(() => { if (state === 'playing') sbMessage = ''; }, 900); }
+        if (e.type === 'warning') audio.play('tick', undefined, 1, e.secondsLeft <= 3 ? 1.4 : 1);
         if (e.type === 'miss' && e.comboLost >= 2) { audio.play('miss'); ui.toast(`Combo lost (${e.comboLost})`, 1.2); }
         if (e.type === 'end') { ui.big('TIME!', 1.2); sbMessage = 'TIME!'; endRound(); }
       }
+      // Rush: the hot station moves every 8 s.
+      if (mode === 'rush' && state === 'playing' && round.phase === 'playing') {
+        const h = hotStation(round.elapsed, rushSeed);
+        if (h !== hotIdx) {
+          hotIdx = h;
+          audio.play('hot');
+          ui.toast(`${STATIONS[h].name.toUpperCase()} is HOT: x2 points`, 1.6);
+          hotSign.position.set(STATIONS[h].pad.x, 3.95, 0.66);
+        }
+        hotSign.visible = true;
+        (hotSign.material as THREE.MeshBasicMaterial).opacity = 0.6 + 0.4 * Math.sin(t * 8);
+        ui.hot(`HOT: ${STATIONS[h].name.toUpperCase()} x2 · hits add time`);
+      } else { hotSign.visible = false; ui.hot(''); }
       // Scripted thrower.
       botNext -= dt;
       if (state === 'title' && !xr && botNext <= 0) { botThrow(Math.floor(botRng() * 3), 0.08, false); botNext = 1.0 + botRng() * 0.7; }
       if (attract && state === 'playing' && round.phase === 'playing') {
         botStationT += dt;
-        if (botStationT > 12) { botStationT = 0; goStation(station + 1); }
-        if (botNext <= 0) { botThrow(station, 0.09, true); botNext = 0.85 + botRng() * 0.5; }
+        if (botStationT > 8) { botStationT = 0; goStation(station + 1); }
+        if (botNext <= 0) {
+          // Trailer opener: the first throw goes straight into the heart of the pyramid.
+          // ...and the next ones mop up whatever is still standing, so the trailer opens on a CLEAR.
+          const c = STATIONS[0].cans!.shelf;
+          const standing = gallery.standingCan();
+          if (round.throws === 0 && station === 0) botThrow(0, 0, true, new THREE.Vector3(c.x, c.y + 0.3, c.z));
+          else if (round.throws < 4 && station === 0 && standing) botThrow(0, 0, true, standing);
+          else botThrow(station, 0.09, true);
+          botNext = round.throws < 4 && station === 0 ? 0.55 : 0.85 + botRng() * 0.5;
+        }
       }
       if (xr) {
         pollXR(dt);
@@ -871,6 +982,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
           xrHands[i].carry(handPoint);
         }
       } else if (canPlay()) {
+        pollPad(dt);
         desktopHandWorld(handPoint);
         desktopHand.track(t0 / 1000, handPoint);
         desktopHand.carry(handPoint);
@@ -893,7 +1005,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     updateHint();
     if (state === 'playing') {
       ui.hud(round.score, round.timeLeft, round.multiplier);
-      if (round.phase === 'playing' && !sbMessage.startsWith('GO')) sbMessage = round.timeLeft <= 10 ? 'HURRY!' : round.multiplier > 1 ? `COMBO x${round.multiplier}` : '';
+      if (round.phase === 'playing' && !sbMessage.startsWith('GO')) sbMessage = round.timeLeft <= 10 ? 'HURRY!' : mode === 'rush' && hotIdx >= 0 ? `HOT: ${STATIONS[hotIdx].name.toUpperCase()} x2` : round.multiplier > 1 ? `COMBO x${round.multiplier}` : '';
     }
     // Keep busy in-world text out from behind the DOM logo on the title.
     built.scoreboard.group.visible = state !== 'title' || renderer.xr.isPresenting;
@@ -940,6 +1052,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     get state() { return { state, paused, looking, held: Boolean(desktopHand.held), phase: round.phase, score: round.score, timeLeft: round.timeLeft, multiplier: round.multiplier, throws: round.throws, cansStanding: gallery.cansStanding, bottlesStanding: gallery.bottlesStanding, station, overlay: settings.overlay, tutorial: tutorial.step }; },
     get info() { return { ...renderer.info.render }; },
     get timing() { return { ...timing, gpuMs: gpu.ms }; },
+    get lastRelease() { return lastRelease; },
     estimator: estimator.name,
     startRound,
     startTutorial,

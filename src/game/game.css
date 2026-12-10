@@ -103,3 +103,32 @@ table.best td:first-child, table.best th:first-child { text-align: left; }
 .attract #m-res .actions { display: none; }
 #app canvas { touch-action: none; }
 .prize { text-align: center; margin-top: 6px; color: var(--cyan); font-weight: 800; letter-spacing: 0.04em; text-shadow: 0 0 10px rgba(45, 226, 230, 0.6); }
+
+/* M3: modes, top 10, achievements, small screens */
+.btn.big.rush { border-color: var(--yellow); box-shadow: 0 0 18px rgba(255, 210, 63, 0.55), inset 0 0 12px rgba(255, 210, 63, 0.25); }
+.tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+.btn.tab { padding: 6px 16px; font-size: 13px; }
+.btn.tab.on { background: var(--cyan); color: var(--ink); }
+table.best tr.me td { color: var(--yellow); }
+.achs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ach { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); opacity: 0.55; }
+.ach.got { opacity: 1; box-shadow: inset 0 0 0 1px rgba(255, 210, 63, 0.5); }
+.ach b { display: block; font-size: 14px; }
+.ach span { font-size: 12px; color: var(--dim); }
+.initials { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 10px; font-weight: 800; }
+.initials input { width: 86px; text-align: center; font: 900 24px var(--display); letter-spacing: 0.2em; text-transform: uppercase; color: var(--yellow); background: rgba(0, 0, 0, 0.4); border: 2px solid var(--yellow); border-radius: 10px; padding: 4px; pointer-events: auto; }
+.ach-new { text-align: center; margin-top: 8px; color: var(--yellow); font-weight: 800; }
+.hot { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); font: 900 18px var(--display); color: var(--yellow); letter-spacing: 0.1em; text-shadow: 0 0 12px var(--yellow); }
+.hot:empty { display: none; }
+#title .center .tag { text-shadow: 0 0 6px #000, 0 0 14px #000, 0 1px 0 #000; color: #e9dcff; }
+@media (max-height: 460px) {
+  .logo .a { font-size: clamp(30px, 7vw, 64px); } .logo .b { font-size: clamp(22px, 5vw, 44px); }
+  .tag { display: none; } #title .center { top: 4%; }
+  #title .menu { bottom: 3%; gap: 6px; } #title .row { gap: 6px; }
+  .btn { padding: 5px 11px; font-size: 11px; } .btn.big { font-size: 14px; padding: 7px 20px; }
+  .stat { font-size: 22px; } .stat.time { font-size: 28px; } .hint { display: none; }
+  .card { padding: 12px 16px; } .card h2 { font-size: 20px; margin-bottom: 6px; } .score-big { font-size: 40px; } .stars span { font-size: 34px; }
+  .res-grid { gap: 6px; } .res-grid b { font-size: 18px; } .prompt { bottom: 4%; font-size: 12px; }
+}
+#ui .toast { top: auto; bottom: 17%; }
+.logo-backdrop { height: 380px; }

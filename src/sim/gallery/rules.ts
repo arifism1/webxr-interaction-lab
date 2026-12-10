@@ -14,6 +14,9 @@ export interface RoundConfig {
   points: Record<HitKind, number>;
   /** Score thresholds for 1, 2 and 3 stars. */
   stars: readonly [number, number, number];
+  /** Rush mode: seconds added to the clock per hit kind, and the most the clock may hold. */
+  timeBonus?: Partial<Record<HitKind, number>>;
+  maxTime?: number;
 }
 
 export const DEFAULT_ROUND: RoundConfig = {
@@ -24,6 +27,15 @@ export const DEFAULT_ROUND: RoundConfig = {
   missTimeout: 2.5,
   points: { can: 100, bottle: 150, target: 150, bullseye: 300, bell: 500, clear: 400 },
   stars: [2000, 5000, 9000],
+};
+
+/** Rush: a 30 s clock that hits extend (up to 45 s held), and a "hot" station that pays double. */
+export const RUSH_ROUND: RoundConfig = {
+  ...DEFAULT_ROUND,
+  duration: 30,
+  stars: [3000, 7000, 12000],
+  timeBonus: { can: 0.5, bottle: 0.75, target: 1, bullseye: 2, bell: 4, clear: 3 },
+  maxTime: 45,
 };
 
 export type RoundPhase = 'idle' | 'countdown' | 'playing' | 'ended';
@@ -39,6 +51,8 @@ export type RoundEvent =
 export interface HitResult {
   kind: HitKind;
   base: number;
+  /** Seconds added to the clock (Rush). */
+  timeBonus: number;
   multiplier: number;
   points: number;
   throwId: number | null;
@@ -73,6 +87,7 @@ export class Round {
   readonly hits: Record<HitKind, number> = { can: 0, bottle: 0, target: 0, bullseye: 0, bell: 0, clear: 0 };
   private pending: PendingThrow[] = [];
   private nextId = 1;
+  private bonusTime = 0;
   private lastWarning = Infinity;
   private lastCount = Infinity;
 
@@ -81,7 +96,7 @@ export class Round {
   }
 
   start(): void {
-    Object.assign(this, { phase: 'countdown', clock: 0, score: 0, combo: 0, bestCombo: 0, throws: 0, scoringThrows: 0 });
+    Object.assign(this, { phase: 'countdown', clock: 0, score: 0, combo: 0, bestCombo: 0, throws: 0, scoringThrows: 0, bonusTime: 0 });
     for (const k of Object.keys(this.hits) as HitKind[]) this.hits[k] = 0;
     this.pending = [];
     this.lastWarning = Infinity;
@@ -90,8 +105,14 @@ export class Round {
 
   /** Seconds left in the playing phase (full duration during the countdown). */
   get timeLeft(): number {
+    const total = this.cfg.duration + this.bonusTime;
     if (this.phase === 'idle') return this.cfg.duration;
-    return Math.max(0, Math.min(this.cfg.duration, this.cfg.duration + this.cfg.countdown - this.clock));
+    return Math.max(0, Math.min(total, total + this.cfg.countdown - this.clock));
+  }
+
+  /** Seconds spent in the playing phase. */
+  get elapsed(): number {
+    return Math.max(0, this.clock - this.cfg.countdown);
   }
 
   get multiplier(): number {
@@ -115,6 +136,7 @@ export class Round {
     }
     const left = this.timeLeft;
     const whole = Math.ceil(left);
+    if (whole > 10) this.lastWarning = Infinity;
     if (whole <= 10 && whole > 0 && whole < this.lastWarning) { this.lastWarning = whole; ev.push({ type: 'warning', secondsLeft: whole }); }
     // Expire throws that never scored.
     for (const p of this.pending) {
@@ -143,7 +165,7 @@ export class Round {
    * Score a hit caused by throw `throwId` (null for hits with no live throw, e.g. a can knocked
    * over by another can after the throw window). The first hit of a throw extends the combo.
    */
-  hit(kind: HitKind, throwId: number | null): HitResult | null {
+  hit(kind: HitKind, throwId: number | null, factor = 1): HitResult | null {
     if (this.phase !== 'playing') return null;
     const p = throwId ? this.pending.find((x) => x.id === throwId) : undefined;
     if (p && !p.scored) {
@@ -154,10 +176,16 @@ export class Round {
     }
     const base = this.cfg.points[kind];
     const multiplier = this.multiplier;
-    const points = base * multiplier;
+    const points = base * multiplier * factor;
     this.score += points;
     this.hits[kind]++;
-    return { kind, base, multiplier, points, throwId };
+    let timeBonus = 0;
+    const add = this.cfg.timeBonus?.[kind] ?? 0;
+    if (add > 0) {
+      timeBonus = Math.max(0, Math.min(add, (this.cfg.maxTime ?? Infinity) - this.timeLeft));
+      this.bonusTime += timeBonus;
+    }
+    return { kind, base, multiplier, points, throwId, timeBonus };
   }
 
   starsFor(score: number): number {

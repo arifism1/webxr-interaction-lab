@@ -275,14 +275,35 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer, wo
 
   // Can shelf, bottle planks, duck rails.
   const cans = STATIONS[0].cans!;
-  box(cans.shelfWidth, 0.06, 0.34, cans.shelf.x, cans.shelf.y - 0.03, cans.shelf.z, woodMat, { body: true });
-  box(0.08, cans.shelf.y - 0.06, 0.08, cans.shelf.x, (cans.shelf.y - 0.06) / 2, cans.shelf.z, std('#333333', 0.4, 0.7), { body: true });
+  // A sturdy carnival stand: wooden top, striped skirt, dark plinth, and a soft floor shadow.
+  box(cans.shelfWidth + 0.06, 0.06, 0.4, cans.shelf.x, cans.shelf.y - 0.03, cans.shelf.z, woodMat, { body: true });
+  box(cans.shelfWidth, cans.shelf.y - 0.14, 0.36, cans.shelf.x, (cans.shelf.y - 0.14) / 2 + 0.08, cans.shelf.z, [frontMat, frontMat, woodMat, woodMat, frontMat, frontMat], { body: true });
+  box(cans.shelfWidth + 0.04, 0.08, 0.4, cans.shelf.x, 0.04, cans.shelf.z, std('#1a0f12', 0.6), { body: false, cast: false });
+  box(cans.shelfWidth + 0.08, 0.03, 0.03, cans.shelf.x, cans.shelf.y - 0.075, cans.shelf.z + 0.2, glow(NEON.pink), { cast: false });
+  const standShadow = contactShadow(cans.shelfWidth + 0.7, 0.9, 0.7);
+  standShadow.position.set(cans.shelf.x, 0.006, cans.shelf.z);
+  scene.add(standShadow);
   const bot = STATIONS[1].bottles!;
+  // Bottle rack: two planks on a stack of crates with a striped skirt.
+  const crateTex = canvasTex(128, 128, (g) => {
+    g.fillStyle = '#7a4a26'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#5a3418'; for (let i = 0; i < 4; i++) g.fillRect(0, i * 32 + 28, 128, 4);
+    g.strokeStyle = '#3a200c'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120);
+    g.beginPath(); g.moveTo(8, 8); g.lineTo(120, 120); g.stroke();
+  });
+  const crateMat = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.8 });
   for (const [c, n] of [[bot.lower, bot.lowerCount], [bot.upper, bot.upperCount]] as const) {
     const w = n * bot.spacing + 0.2;
-    box(w, 0.05, 0.26, c.x, c.y - 0.025, c.z, woodMat, { body: true });
-    box(w, c.y - 0.05, 0.05, c.x, (c.y - 0.05) / 2, c.z + 0.1, std('#2a1a12', 0.8), { body: true, cast: false });
+    box(w, 0.05, 0.28, c.x, c.y - 0.025, c.z, woodMat, { body: true });
   }
+  const lw = bot.lowerCount * bot.spacing + 0.2;
+  box(lw, bot.lower.y - 0.05, 0.3, bot.lower.x, (bot.lower.y - 0.05) / 2, bot.lower.z, [frontMat, frontMat, woodMat, woodMat, frontMat, frontMat], { body: true });
+  for (const dx of [-0.32, 0, 0.32]) box(0.3, bot.upper.y - bot.lower.y - 0.05, 0.3, bot.upper.x + dx, bot.lower.y + (bot.upper.y - bot.lower.y - 0.05) / 2, bot.upper.z, crateMat, { body: true });
+  box(bot.upperCount * bot.spacing + 0.2, bot.lower.y, 0.3, bot.upper.x, bot.lower.y / 2, bot.upper.z, crateMat, { body: true, cast: false });
+  box(lw + 0.04, 0.03, 0.03, bot.lower.x, bot.lower.y - 0.07, bot.lower.z + 0.16, glow(NEON.green), { cast: false });
+  const rackShadow = contactShadow(lw + 0.8, 1.1, 0.7);
+  rackShadow.position.set(bot.lower.x, 0.006, (bot.lower.z + bot.upper.z) / 2);
+  scene.add(rackShadow);
   for (const r of STATIONS[2].rails!) {
     box(r.amplitude * 2 + 0.6, 0.03, 0.03, r.center.x, r.center.y - r.radius - 0.08, r.center.z, std('#8a8f99', 0.3, 0.9), { cast: false });
     box(r.amplitude * 2 + 0.6, 0.012, 0.012, r.center.x, r.center.y - r.radius - 0.1, r.center.z + 0.03, glow(NEON.cyan), { cast: false });

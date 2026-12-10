@@ -1,43 +1,75 @@
-# webxr-interaction-lab
+# Knockdown Alley · webxr-interaction-lab
 
 [![ci](https://github.com/arifism1/webxr-interaction-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/arifism1/webxr-interaction-lab/actions/workflows/ci.yml)
 
-A WebXR grab/throw and locomotion lab in three.js and cannon-es, with seeded benchmarks behind each interaction choice: which throw-velocity estimator to use, how to render 500 props within a 72 Hz budget, and which locomotion mode to make the default.
+**A neon carnival throwing gallery for WebXR headsets that also plays on desktop and phones.** Topple a can pyramid, smash bottles, flip ducks on moving rails and ring the far bonus bell, all in 60 seconds. Under the hood, the throw physics, the locomotion comfort defaults and the render budget each come from a seeded benchmark in this repo.
 
-![The lab after a scripted benchmark throw: tracked hand samples (white), true release flight (green, dashed), quad-3 estimate (orange), HUD with frame time, draw calls and score](docs/screenshot.png)
+![Knockdown Alley mid-round: a can pyramid toppling with the combined "+points · N CANS" pop-up, the prize wall and the bonus bell behind](docs/screenshot.png)
 
-> **Key findings** (from [`results/summary.json`](results/summary.json); 6 seeds, mean [95% bootstrap CI])
+> **Key findings** (from [`results/summary.json`](results/summary.json); 6 seeds, mean [95% bootstrap CI]. These will be refreshed after the final benchmark run.)
 > - **Throw estimator:** quad-3: 14.4 [14.2, 14.6] cm median miss vs 53.0 [52.1, 54.0] cm for a 5-frame velocity average and 16.1 [15.9, 16.4] cm for last-frame (1.5 mm noise, 6 seeds).
 > - **Render budget:** draw calls for 500 props are plain 206 / instanced 5 / merged 5. render()+finish CPU time is plain 0.397 [0.333, 0.460] ms, instanced 0.078 [0.050, 0.111] ms and merged 0.061 [0.039, 0.085] ms on ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version).
 > - **Locomotion:** teleport 21.4 [21.3, 21.6] s vs smooth 31.5 [31.1, 32.0] s per route; artificial motion 0 s vs 31.5 [31.1, 32.0] s; teleport costs 35.0 [34.7, 35.3] discontinuities.
 
 ## Overview
 
-Throwing and moving are the two interactions that make or break a VR prototype, and both are usually tuned by feel. This repo turns them into seeded experiments.
+Knockdown Alley is a short, replayable arcade game built VR-first: you grab real physics balls from a tray, throw them with your arm, and the hall reacts with sparks, glass, quacks, bells and a multiplier that climbs as long as you keep hitting. On desktop the same throw is a mouse flick. On a phone it is a swipe.
 
-- **Throw velocity.** A scripted overhand swing is tracked the way an XR runtime would track it. Ten estimators turn the tracked poses into a release velocity, and each is scored against the analytic ground truth and by where the ball lands on the target wall.
-- **Locomotion.** Teleport and three smooth-locomotion variants run over the same seeded waypoint routes. Each is scored with comfort proxies: route time, seconds of artificial motion, peak artificial turn rate, discontinuities and vignette coverage.
-- **Render budget.** 500 props are drawn as plain meshes, as one `InstancedMesh` per geometry, or as one merged geometry per geometry type, in Chromium on the built page.
+It started as an interaction lab, and the lab is still inside it:
+- the ball's release velocity comes from the **quad-3** estimator, picked by a 500-throw-per-seed benchmark;
+- teleport is the default locomotion, with vignette plus snap turning as the smooth option, from a comfort-proxy benchmark;
+- static scenery is merged and repeats are instanced, from a render-budget benchmark;
+- the shipped scene's own draw calls and frame work are measured against 13.9 ms (72 Hz).
 
-Choices are made by a fixed rule on the tuning seeds (1, 2, 3) and checked on held-out seeds (101, 102, 103). The demo uses the chosen defaults: the quad-3 estimator, teleport locomotion, and smooth locomotion with vignette and snap turning as the option.
+Press **F1** (or **`**) in the game to see the engineering overlay: frame work against the budget, GPU time where the browser exposes it, draw calls, triangles and live throw-estimator traces.
+
+## The game
+
+### Stations
+| Station | Goal | Scoring |
+|---|---|---|
+| **Cans** | Knock the 10-can pyramid off its stand | per can; clearing the whole pyramid pays a bonus and it rebuilds |
+| **Bottles** | Smash 9 bottles on a two-tier crate rack | per bottle; a full clear pays a bonus |
+| **Ducks** | Hit ducks sliding on three rails at different speeds | per duck, more for a bullseye in the inner ring |
+| **Bonus bell** | Ring the bell above the prize wall, reachable from every station | the biggest single hit |
+
+Consecutive scoring throws build a multiplier up to x5. A throw that hits nothing resets it. One pop-up per throw counts up everything that throw knocked over ("+900 · 9 CANS").
+
+### Modes
+- **Classic:** 60 seconds, three stations, one bell. One to three stars, plus a prize line on the results card.
+- **Rush:** a 30-second clock that every hit extends, up to a cap. One station is **HOT** and pays double, and the hot station moves every 8 seconds on a schedule that changes daily.
+- **Tutorial:** runs automatically on the first Play and is replayable from the menu. It covers grab, throw, hit and changing station.
+- **Attract** (`?attract=1`): the game plays itself with real physics and the HUD, for trailers and kiosks.
+
+Each mode keeps a local **top 10 with initials**. There are 9 **achievements**, such as Clean Sweep (all 10 cans in one throw), Ding Ding Ding (the bell three times), Glass Act and Rush Hour. Settings, scores and achievements persist in localStorage.
+
+### Controls
+| Action | Desktop | Touch | VR (WebXR) |
+|---|---|---|---|
+| Look | mouse (pointer lock, or free look if refused) | drag | your head |
+| Pick up a ball | hold left mouse | touch the lower part of the screen | grip or trigger near the tray, or point at a ball |
+| Throw | flick the mouse up and release (dashed arc and power bar show the throw) | swipe up and lift | swing your arm and let go |
+| Change station | 1 / 2 / 3 or Q / E | ◀ ▶ buttons | left stick: teleport arc (snaps to the station pads) |
+| Turn | mouse | drag | right stick: snap turn (smooth turn is optional) |
+| Pause | Esc / P (and automatically on tab blur) | ❚❚ | B / Y |
+| Overlay, mute | F1 or \`, M | | |
+
+**Gamepad on desktop:** right stick to look, hold RT to take a ball and charge the power gauge, release to throw along the crosshair. LB / RB change station, Start pauses, A confirms. A pad has no hand motion to estimate, so pad throws use the charged speed rather than the throw estimator.
+
+In VR a panel menu works with the controller ray (classic, rush, tutorial, turn mode, vignette, music), and the scoreboard above the stands is the in-headset HUD. Haptics fire on grab, throw and hit.
+
+### Feel and presentation
+- **Juice:** hit-stop on big hits, screen shake (desktop, optional), metallic sparks and dent sounds on cans, glass shards on bottles, duck flips, a swinging bell, confetti on clears, and pop-ups that count up.
+- **Look:** a procedural neon carnival hall:
+  - striped booths, a prize wall of plush toys, arcade cabinets and posters;
+  - light cones with dust motes, a glossy diamond floor with neon spill, and fresnel rim light on cans and bottles.
+- **Audio:** fully synthesized with the Web Audio API: HRTF-spatialized hits, a room reverb, a synthwave loop, an arcade-hall ambience bed and round cues.
 
 ## Play
 
 **https://gamedev-portfolio-eight.vercel.app/play/webxr-interaction-lab/index.html**
 
-| Input | Desktop | VR (headset or Immersive Web Emulator) |
-|---|---|---|
-| Look | mouse (pointer lock, or free look if the lock is refused) | head |
-| Grab and throw | hold left mouse on a prop, flick, release | trigger or grip, near grab or by ray |
-| Teleport (default) | hold right mouse to aim the arc, release to jump | left stick forward to aim, release to jump |
-| Smooth locomotion | T to switch, then WASD | A/X to switch, then left stick |
-| Turn | mouse | right stick: snap turn (G toggles smooth turning) |
-| Vignette | V | V |
-| Throw estimator | E cycles all 10 | B/Y |
-| Scripted benchmark throw | F: true flight in green, estimate in orange | |
-| Reset | R | |
-
-The HUD shows fps, frame time with a sparkline against the 13.9 ms budget, physics and render() ms, draw calls and triangles from `renderer.info`, the active estimator, the last throw and the score.
+Desktop browsers, phones and tablets, and WebXR headsets (or the Immersive Web Emulator). The v1 engineering lab is still at `?lab`, and the render-budget page is at `?bench=perf`.
 
 ## Tech
 
@@ -102,6 +134,14 @@ flowchart LR
 - **The camera** follows a fixed orbit indexed by frame number, so every mode renders the same views. Each run is 30 warm-up frames plus 300 measured frames at 1280×720 and DPR 1. Either 0 or 50 props move every frame.
 - **The browser:** Playwright drives Chromium with vsync and the frame-rate limit turned off. The script probes the `WEBGL_debug_renderer_info` string and would switch to another launch mode if it saw SwiftShader. Mode order rotates per seed.
 - **Recorded per run:** draw calls and triangles from `renderer.info`, CPU time in `render()` + `gl.finish()`, a GPU-synced time (adds a 1-pixel `readPixels`), rAF frame time (mean and p95), and the per-frame update time for moving props.
+
+**4. Shipped scene** (`bench/scene.mjs`, the actual game)
+- **What runs:** the built game in `?bench=scene` mode, which is attract mode at a fixed 1/72 s timestep, 1280×720 and DPR 1. A scripted player throws at every station with aim noise, using the real physics, particles, pop-ups and HUD. Each seed runs 600 measured frames after a warm-up.
+- **Recorded per frame:**
+  - draw calls and triangles;
+  - frame work: game update + physics + `render()` + `gl.finish()` on the CPU timeline;
+  - the static-mesh merge counts (before and after).
+- **Budget:** 13.9 ms (72 Hz). Results land in the tables below after the final run.
 
 ## Decisions
 
@@ -219,22 +259,30 @@ npm run bench:quick                      # 1-seed smoke run of the Node benches 
 npm run bench:throw                      # node bench/throw.ts --seeds 1,2,3,101,102,103 --throws 500 --out results/raw
 npm run bench:loco                       # node bench/locomotion.ts --seeds 1,2,3,101,102,103 --out results/raw
 npm run build && npm run bench:perf      # node bench/perf.mjs --seeds 1,2,3,101,102,103 --frames 300 --out results/raw
+npm run build && npm run bench:scene     # node bench/scene.mjs: the shipped game scene, scripted round, 600 frames per seed
 npm run summarize                        # results/summary.json, results/tables.md, results/*.svg
 
-npm run dev                              # play locally; ?estimator=mean-5, ?loco=smooth, ?vignette=0, ?turn=smooth
+npm run dev                              # play locally; ?attract=1 self-playing round; ?lab for the v1 lab (?estimator=mean-5, ?loco=smooth, ?vignette=0, ?turn=smooth)
 ```
 
 `bench/perf.mjs` starts `vite preview` on port 4174 itself. Raw JSON records the CPU model, load average, git SHA, Node version and the Chromium renderer string.
 
+## Credits
+
+- **Game design, code, art and audio:** original to this project. Every model and texture is procedural (three.js geometry and canvas drawing), and every sound effect and the music are synthesized live with the Web Audio API. No third-party art, fonts, samples or asset packs are used.
+- **Libraries:** [three.js](https://threejs.org/) (MIT), [cannon-es](https://github.com/pmndrs/cannon-es) (MIT) and [Vite](https://vitejs.dev/) (MIT). Tests use Vitest (MIT) and Playwright (Apache-2.0).
+- **Fonts:** system font stacks only.
+
 ## Limitations
 
-- **No XR hardware testing.** Nothing was tested on a headset or in the Immersive Web Emulator during this sprint. The XR path uses standard WebXR APIs only (controllers, `xr-standard` gamepad mapping, `local-floor`), but it has not been verified on hardware. Embedding the page in an iframe requires `allow="xr-spatial-tracking"`.
+- **No XR hardware testing.** Neither the game nor the lab was tested on a headset or in the Immersive Web Emulator during this sprint. The XR path uses standard WebXR APIs only (controllers, `xr-standard` gamepad mapping, `local-floor`), but it has not been verified on hardware. Embedding the page in an iframe requires `allow="xr-spatial-tracking"`.
 - **Scripted throws, not human ones.** The swing is a scripted arc, not recorded throws. Tracking noise is modelled as independent Gaussian noise per sample; real runtime noise is correlated and includes pose-prediction error. The estimator ranking depends on how sharply the hand path curves at release and on the noise level, as the sweep shows.
 - **Comfort proxies only.** There is no user study. The smooth-option rule ranks artificial rotation first by assumption.
 - **Desktop GPU in headless Chromium.** The perf numbers come from a desktop M2 (ANGLE Metal) in headless Chromium with vsync off. They are not standalone-headset numbers, and every mode is far below 13.9 ms. Draw calls are the signal that transfers.
 - **Machine load during the perf run.** Other benchmark jobs and builds were active. The 1/5/15-minute load averages at the start were `[3.203125, 3.81884765625, 3.83447265625]` (`meta.loadavg` in `results/raw/perf.json`).
 - **Three seeds per split.** Bootstrap CIs over three per-seed values are coarse. Within-seed sample sizes are larger (500 throws, 50 routes, 300 frames).
-- **Desktop fallback differences:**
+- **Desktop and touch throws:** a mouse flick or swipe drives a virtual hand whose motion feeds the same quad-3 estimator. Desktop throws are scaled by a fixed gain, and the horizontal heading is pulled toward the crosshair (aim assist). VR throws use the raw estimate with no assist.
+- **Lab (`?lab`) desktop fallback differences:**
   - Throws get a fixed 1.6× gain because a mouse flick sweeps a shorter arc than an arm.
   - Headless Chromium refuses pointer lock, so the lab falls back to free mouse look.
   - The lab's own frame rate in headless Chromium is limited by compositing; the HUD figures in the screenshot come from headed Chromium.

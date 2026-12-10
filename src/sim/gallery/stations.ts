@@ -132,6 +132,24 @@ export function discHit(ball: P3, prev: P3, centre: P3, radius: number, ballRadi
 /** Bullseye if the hit lands in the inner 35% of the radius. */
 export const BULLSEYE_FRACTION = 0.35;
 
+/** Which station is "hot" (pays double in Rush) at time t; changes every `period` seconds, never twice in a row. */
+export function hotStation(t: number, seed: number, period = 8, n = 3): number {
+  const pick = (k: number) => {
+    let a = (Math.imul(seed + 1, 0x9e3779b1) ^ Math.imul(k + 7, 0x85ebca6b)) >>> 0;
+    a = Math.imul(a ^ (a >>> 15), 0x2c1b3c6d) >>> 0;
+    return ((a ^ (a >>> 13)) >>> 0) % n;
+  };
+  const k = Math.floor(Math.max(0, t) / period);
+  let cur = pick(0);
+  for (let i = 1; i <= k; i++) { const nx = pick(i); cur = nx === cur ? (nx + 1) % n : nx; }
+  return cur;
+}
+
+/** The station a hit kind belongs to (the bell belongs to none). */
+export function stationOfKind(kind: string): number {
+  return kind === 'can' ? 0 : kind === 'bottle' ? 1 : kind === 'target' || kind === 'bullseye' ? 2 : -1;
+}
+
 export function stationNearest(x: number, z: number): Station {
   return STATIONS.reduce((best, s) => (Math.hypot(s.pad.x - x, s.pad.z - z) < Math.hypot(best.pad.x - x, best.pad.z - z) ? s : best), STATIONS[0]);
 }

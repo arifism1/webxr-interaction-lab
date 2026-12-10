@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { Round, DEFAULT_ROUND, insertBest, HitTally, tallyLabel, Tutorial, type RoundEvent } from '../src/sim/gallery/rules.ts';
-import { STATIONS, BELL, pyramid, railPosition, discHit, canDown, stationNearest, bottlePositions } from '../src/sim/gallery/stations.ts';
+import { Round, DEFAULT_ROUND, RUSH_ROUND, insertBest, HitTally, tallyLabel, Tutorial, type RoundEvent } from '../src/sim/gallery/rules.ts';
+import { ACHIEVEMENTS, newlyUnlocked, type RoundStats } from '../src/sim/gallery/achievements.ts';
+import { STATIONS, BELL, pyramid, railPosition, discHit, canDown, stationNearest, bottlePositions, hotStation, stationOfKind } from '../src/sim/gallery/stations.ts';
 
 const run = (r: Round, seconds: number, dt = 1 / 72) => {
   const ev: RoundEvent[] = [];
@@ -152,5 +153,50 @@ describe('bottles, tallies and tutorial', () => {
     expect(tut.advance('throw')).toBe(false);
     for (const s of ['grab', 'throw', 'hit', 'move'] as const) expect(tut.advance(s)).toBe(true);
     expect(tut.done).toBe(true);
+  });
+});
+
+describe('rush mode and achievements', () => {
+  it('extends the clock on hits, capped at maxTime, and pays a factor', () => {
+    const r = new Round(RUSH_ROUND);
+    r.start();
+    run(r, RUSH_ROUND.countdown + 0.01);
+    expect(r.timeLeft).toBeCloseTo(RUSH_ROUND.duration, 1);
+    const h = r.hit('bell', r.registerThrow(), 2)!;
+    expect(h.points).toBe(RUSH_ROUND.points.bell * 2);
+    expect(h.timeBonus).toBe(RUSH_ROUND.timeBonus!.bell!);
+    expect(r.timeLeft).toBeCloseTo(RUSH_ROUND.duration + RUSH_ROUND.timeBonus!.bell!, 1);
+    for (let i = 0; i < 20; i++) r.hit('bell', r.registerThrow());
+    expect(r.timeLeft).toBeLessThanOrEqual(RUSH_ROUND.maxTime! + 1e-9);
+    run(r, RUSH_ROUND.maxTime! + 0.1);
+    expect(r.phase).toBe('ended');
+    expect(r.elapsed).toBeGreaterThan(RUSH_ROUND.duration);
+  });
+
+  it('classic rounds get no time bonus', () => {
+    const r = new Round();
+    r.start();
+    run(r, DEFAULT_ROUND.countdown + 0.01);
+    expect(r.hit('bell', r.registerThrow())!.timeBonus).toBe(0);
+  });
+
+  it('rotates the hot station deterministically and never repeats it back to back', () => {
+    const seq = Array.from({ length: 12 }, (_, k) => hotStation(k * 8 + 1, 42));
+    expect(seq).toEqual(Array.from({ length: 12 }, (_, k) => hotStation(k * 8 + 1, 42)));
+    for (let i = 1; i < seq.length; i++) expect(seq[i]).not.toBe(seq[i - 1]);
+    for (const s of seq) expect(s).toBeGreaterThanOrEqual(0);
+    expect(stationOfKind('can')).toBe(0);
+    expect(stationOfKind('bullseye')).toBe(2);
+    expect(stationOfKind('bell')).toBe(-1);
+  });
+
+  it('unlocks achievements from round stats, once', () => {
+    const base: RoundStats = { mode: 'classic', score: 0, throws: 0, accuracy: 0, maxMultiplier: 1, bellHits: 0, bullseyes: 0, maxCansOneThrow: 0, bottleClears: 0, stationsScored: [], survived: 0 };
+    expect(newlyUnlocked(base, new Set())).toHaveLength(0);
+    const great: RoundStats = { ...base, score: 12000, throws: 20, accuracy: 0.85, maxMultiplier: 5, bellHits: 3, bullseyes: 3, maxCansOneThrow: 10, bottleClears: 1, stationsScored: [0, 1, 2] };
+    const got = newlyUnlocked(great, new Set()).map((a) => a.id);
+    expect(got).toEqual(ACHIEVEMENTS.filter((a) => a.id !== 'rush').map((a) => a.id));
+    expect(newlyUnlocked(great, new Set(got))).toHaveLength(0);
+    expect(newlyUnlocked({ ...base, mode: 'rush', survived: 95 }, new Set()).map((a) => a.id)).toEqual(['rush']);
   });
 });

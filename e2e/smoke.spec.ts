@@ -43,13 +43,12 @@ test('desktop: hold to grab a ball, flick up and release to throw', async ({ pag
   await page.waitForTimeout(250);
   // A quick upward flick, one mouse event per rendered frame, released while still moving
   // (synthetic events: CDP mouse moves are too slow in headless to make a real flick).
-  await page.evaluate(async () => {
+  await page.evaluate(() => {
+    const wait = (ms: number) => { const t = performance.now(); while (performance.now() - t < ms) { /* spin */ } };
     for (let i = 0; i < 10; i++) {
-      await new Promise((r) => requestAnimationFrame(r));
-      window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 }));
+      window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -30 }));
+      wait(12);
     }
-    window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 }));
-    await new Promise((r) => setTimeout(r, 8));
     window.dispatchEvent(new MouseEvent('mouseup', { button: 0 }));
   });
   await page.waitForTimeout(300);
@@ -70,9 +69,10 @@ test('first Play runs the tutorial: grab, throw, hit, move, then the round start
   await page.waitForTimeout(150);
   expect((await g(page)).tutorial).toBe('throw');
   await page.evaluate(async () => {
-    for (let i = 0; i < 10; i++) { await new Promise((r) => requestAnimationFrame(r)); window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 })); }
-    window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 }));
-    await new Promise((r) => setTimeout(r, 8));
+    // A real-time flick: mouse events 12 ms apart (busy-wait), as a mouse delivers them however slow
+    // the headless renderer is. The game samples the hand on input events, so rendering is not needed.
+    const wait = (ms: number) => { const t = performance.now(); while (performance.now() - t < ms) { /* spin */ } };
+    for (let i = 0; i < 10; i++) { window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -30 })); wait(12); }
     window.dispatchEvent(new MouseEvent('mouseup', { button: 0 }));
   });
   expect((await g(page)).tutorial).toBe('hit');
@@ -91,6 +91,30 @@ test('attract mode plays a scripted round with no menus', async ({ page }) => {
   await page.waitForFunction(() => (window as any).__game?.state?.throws > 0, null, { timeout: 30_000 });
   await expect(page.locator('#title')).toBeHidden();
   expect((await g(page)).state).toBe('playing');
+  expect(errors).toEqual([]);
+});
+
+test('gamepad: right trigger grabs and charges, release throws', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => {
+    localStorage.setItem('knockdown-alley.tutorial.v1', '1');
+    const b = () => ({ pressed: false, touched: false, value: 0 });
+    const pad = { id: 'fake', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, b) };
+    (window as any).__pad = pad;
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [pad] });
+  });
+  await page.goto('./');
+  await page.waitForFunction(() => (window as any).__game?.state?.state === 'title', null, { timeout: 30_000 });
+  await page.evaluate(() => { (window as any).__pad.buttons[0] = { pressed: true, touched: true, value: 1 }; });
+  await page.waitForFunction(() => (window as any).__game.state.state === 'playing', null, { timeout: 10_000 });
+  await page.evaluate(() => { (window as any).__pad.buttons[0] = { pressed: false, touched: false, value: 0 }; (window as any).__game.skipCountdown(); });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { (window as any).__pad.buttons[7] = { pressed: true, touched: true, value: 1 }; });
+  await page.waitForFunction(() => (window as any).__game.state.held === true, null, { timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { (window as any).__pad.buttons[7] = { pressed: false, touched: false, value: 0 }; });
+  await page.waitForFunction(() => (window as any).__game.state.throws === 1, null, { timeout: 10_000 });
   expect(errors).toEqual([]);
 });
 

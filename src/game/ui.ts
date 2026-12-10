@@ -1,7 +1,8 @@
 // DOM screens for desktop (and the 2D page around an XR session): loading, title + menu panels,
 // in-round HUD, countdown, pause, results, toasts and the engineering overlay.
 
-import type { Settings, BestEntry } from './settings.ts';
+import type { Settings, BestEntry, Mode } from './settings.ts';
+import { ACHIEVEMENTS } from '../sim/gallery/achievements.ts';
 import type { RoundResult } from '../sim/gallery/rules.ts';
 
 export type ScreenName = 'loading' | 'title' | 'play';
@@ -21,13 +22,17 @@ const html = `
     <div class="tag">a neon arcade throwing gallery · VR first, desktop ready</div>
   </div>
   <div class="menu">
-    <button class="btn big" id="b-play">Click to play</button>
+    <div class="row">
+      <button class="btn big" id="b-play">Click to play</button>
+      <button class="btn big rush" id="b-rush">Rush mode</button>
+    </div>
     <div class="row">
       <button class="btn vr" id="b-vr">Enter VR</button>
       <button class="btn" id="b-tut">Tutorial</button>
       <button class="btn" id="b-how">How to play</button>
       <button class="btn" id="b-set">Settings</button>
-      <button class="btn" id="b-best">Best scores</button>
+      <button class="btn" id="b-best">Top 10</button>
+      <button class="btn" id="b-ach">Achievements</button>
       <button class="btn" id="b-cred">Credits</button>
     </div>
     <div class="hint" id="t-hint"></div>
@@ -39,6 +44,7 @@ const html = `
     <div class="stat time" id="h-time-wrap"><small>TIME</small><span id="h-time">60</span></div>
     <div class="stat combo"><small>COMBO</small><span class="mult" id="h-mult">x1</span></div>
   </div>
+  <div class="hot" id="h-hot"></div>
   <div class="cross" id="h-cross"></div>
   <div class="power" id="h-power"><i></i></div>
   <div class="prompt" id="h-prompt"></div>
@@ -55,9 +61,11 @@ const html = `
 <div class="modal" id="m-how"><div class="card">
   <h2>How to play</h2>
   <p>60 seconds, three stations. Knock every can off the shelf, smash the bottles, flip the ducks (centre hits score double) and ring the far bell for a bonus. Clearing a whole station pays extra. Consecutive scoring throws build your multiplier up to x5; a miss resets it.</p>
+  <p><b>Rush mode:</b> a 30-second clock that every hit extends (the bell adds 4 s). One station is HOT and pays double; it moves every 8 seconds. Keep the clock alive.</p>
   <div class="grid2">
     <span class="key">Desktop</span><span>Look with the mouse. <b>Hold left mouse</b> to pick up a ball, <b>flick the mouse up</b> and release to throw. Flick faster to throw harder.</span>
     <span class="key">1 2 3 · Q / E</span><span>Jump between stations (Cans, Bottles, Ducks)</span>
+    <span class="key">Gamepad</span><span>Right stick looks, hold RT to grab and charge, release to throw. LB/RB stations, Start pauses.</span>
     <span class="key">Touch</span><span>Drag to look. Touch the lower screen to take a ball, swipe up and lift to throw. ◀ ▶ switch stations.</span>
     <span class="key">Esc · P</span><span>Pause · <span class="key">M</span> mute · <span class="key">F1</span> or <span class="key">\`</span> engineering overlay</span>
     <span class="key">VR</span><span>Grip or trigger to grab a ball from the tray (or point at it), swing and let go to throw. Left stick: teleport. Right stick: snap turn.</span>
@@ -78,6 +86,11 @@ const html = `
   </div>
   <div class="actions"><button class="btn" data-close>Done</button></div>
 </div></div>
+<div class="modal" id="m-ach"><div class="card">
+  <h2>Achievements</h2>
+  <div id="ach-body"></div>
+  <div class="actions"><button class="btn" data-close>Close</button></div>
+</div></div>
 <div class="modal" id="m-cred"><div class="card">
   <h2>Credits</h2>
   <p><b>Knockdown Alley</b>: design, code, art and audio are original to this project. Every model and texture is procedural (three.js geometry and canvas drawing); every sound and the music loop are synthesized live with the Web Audio API. No third-party art, fonts or samples are used.</p>
@@ -91,7 +104,8 @@ const html = `
   <div class="actions"><button class="btn" data-close>Close</button></div>
 </div></div>
 <div class="modal" id="m-best"><div class="card">
-  <h2>Best scores</h2>
+  <h2>Top 10</h2>
+  <div class="tabs"><button class="btn tab" data-mode="classic">Classic</button><button class="btn tab" data-mode="rush">Rush</button></div>
   <div id="best-body"></div>
   <div class="actions"><button class="btn" data-close>Close</button></div>
 </div></div>
@@ -112,6 +126,12 @@ const html = `
   <div class="score-big" id="r-score">0</div>
   <div class="newbest" id="r-new" hidden>NEW BEST!</div>
   <div class="prize" id="r-prize"></div>
+  <div class="initials" id="r-init" hidden>
+    <span>Top 10! Your initials</span>
+    <input id="r-init-in" maxlength="3" autocomplete="off" spellcheck="false" />
+    <button class="btn" id="r-init-save">Save</button>
+  </div>
+  <div class="ach-new" id="r-ach"></div>
   <div class="res-grid">
     <div><b id="r-acc">0%</b><span>accuracy</span></div>
     <div><b id="r-combo">0</b><span>best combo</span></div>
@@ -143,7 +163,7 @@ export class UI {
     $('ld-status').textContent = status;
   }
 
-  modal(id: 'm-how' | 'm-set' | 'm-best' | 'm-pause' | 'm-res' | 'm-cred', on = true): void {
+  modal(id: 'm-how' | 'm-set' | 'm-best' | 'm-pause' | 'm-res' | 'm-cred' | 'm-ach', on = true): void {
     $(id).classList.toggle('on', on);
   }
 
@@ -180,12 +200,35 @@ export class UI {
     $('t-hint').textContent = text;
   }
 
-  bests(list: BestEntry[]): void {
+  bests(list: BestEntry[], mode: Mode, highlight = -1): void {
+    document.querySelectorAll<HTMLElement>('#m-best .tab').forEach((t) => t.classList.toggle('on', t.dataset.mode === mode));
     $('best-body').innerHTML = list.length
-      ? `<table class="best"><tr><th>#</th><th>score</th><th>stars</th><th>accuracy</th><th>combo</th><th>date</th></tr>${list
-          .map((e, i) => `<tr><td>${i + 1}</td><td>${e.score.toLocaleString()}</td><td>${'★'.repeat(e.stars)}${'☆'.repeat(3 - e.stars)}</td><td>${Math.round(e.accuracy * 100)}%</td><td>${e.bestCombo}</td><td>${e.date}</td></tr>`)
+      ? `<table class="best"><tr><th>#</th><th>name</th><th>score</th><th>stars</th><th>acc</th><th>combo</th><th>date</th></tr>${list
+          .map((e, i) => `<tr class="${e.id === highlight ? 'me' : ''}"><td>${i + 1}</td><td>${(e.initials ?? '---').replace(/[<>&]/g, '')}</td><td>${e.score.toLocaleString()}</td><td>${'★'.repeat(e.stars)}${'☆'.repeat(3 - e.stars)}</td><td>${Math.round(e.accuracy * 100)}%</td><td>${e.bestCombo}</td><td>${e.date}</td></tr>`)
           .join('')}</table>`
-      : '<p class="hint">No scores yet. Go knock something down.</p>';
+      : `<p class="hint">No ${mode} scores yet. Go knock something down.</p>`;
+  }
+
+  achievements(unlocked: Set<string>): void {
+    $('ach-body').innerHTML = `<div class="achs">${ACHIEVEMENTS.map((a) => `<div class="ach ${unlocked.has(a.id) ? 'got' : ''}"><b>${unlocked.has(a.id) ? '🏆' : '🔒'} ${a.name}</b><span>${a.desc}</span></div>`).join('')}</div><p class="hint">${unlocked.size} / ${ACHIEVEMENTS.length} unlocked</p>`;
+  }
+
+  initials(show: boolean, value = ''): void {
+    $('r-init').hidden = !show;
+    ($('r-init-in') as HTMLInputElement).value = value;
+  }
+
+  initialsValue(): string {
+    return (($('r-init-in') as HTMLInputElement).value || '---').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || '---';
+  }
+
+  newAchievements(names: string[]): void {
+    $('r-ach').textContent = names.length ? `🏆 Unlocked: ${names.join(' · ')}` : '';
+  }
+
+  hot(text: string): void {
+    const el = $('h-hot');
+    if (el.textContent !== text) el.textContent = text;
   }
 
   hud(score: number, timeLeft: number, mult: number): void {
