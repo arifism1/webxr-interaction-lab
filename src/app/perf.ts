@@ -119,7 +119,8 @@ export function runPerf(params: URLSearchParams): void {
   }
 
   const camera = new THREE.PerspectiveCamera(75, 1280 / 720, 0.05, 40);
-  const frameMs: number[] = [], renderMs: number[] = [], updateMs: number[] = [];
+  const frameMs: number[] = [], renderMs: number[] = [], submitMs: number[] = [], syncMs: number[] = [], updateMs: number[] = [];
+  const px = new Uint8Array(4);
   let calls = 0, triangles = 0, n = 0, prev = 0;
   const total = WARMUP + frames;
   const tick = (now: number) => {
@@ -136,10 +137,16 @@ export function runPerf(params: URLSearchParams): void {
     }
     const t0 = performance.now();
     renderer.render(scene, camera);
+    const ts = performance.now();
     gl.finish();
     const t1 = performance.now();
+    // A 1-pixel readback cannot return before the GPU has finished the frame.
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const t2 = performance.now();
     if (n >= WARMUP) {
       renderMs.push(t1 - t0);
+      submitMs.push(ts - t0);
+      syncMs.push(t2 - t0);
       updateMs.push(t0 - tu);
       calls = Math.max(calls, renderer.info.render.calls);
       triangles = Math.max(triangles, renderer.info.render.triangles);
@@ -152,6 +159,7 @@ export function runPerf(params: URLSearchParams): void {
         drawCallsMax: calls, trianglesMax: triangles,
         frameMsMean: avg(frameMs), frameMsP95: pct(frameMs, 0.95),
         renderCpuMsMean: avg(renderMs), renderCpuMsP95: pct(renderMs, 0.95),
+        submitMsMean: avg(submitMs), syncMsMean: avg(syncMs), syncMsP95: pct(syncMs, 0.95),
         updateMsMean: avg(updateMs),
         gpu, dpr: 1, size: [1280, 720], userAgent: navigator.userAgent,
       };

@@ -127,7 +127,7 @@ export function lineChart({ title, subtitle, xLabel = '', yLabel = '', series, l
   }
   const xtv = xTicks ?? [...new Set(xs)].sort((a, b) => a - b);
   for (const t of xtv) {
-    inner += `<text x="${sx(t)}" y="${top + ph + 18}" fill="${AXIS}" font-size="11" text-anchor="middle" font-family="${MONO}">${fmtNum(t)}</text>`;
+    inner += `<text x="${sx(t)}" y="${top + ph + 18}" fill="${AXIS}" font-size="11" text-anchor="middle" font-family="${MONO}">${Number.isInteger(t) ? t : fmtNum(t)}</text>`;
   }
   inner += `<text x="${left + pw / 2}" y="${height - 14}" fill="${MUTED}" font-size="12" text-anchor="middle">${esc(xLabel)}</text>`;
   inner += `<text transform="translate(18 ${top + ph / 2}) rotate(-90)" fill="${MUTED}" font-size="12" text-anchor="middle">${esc(yLabel)}</text>`;

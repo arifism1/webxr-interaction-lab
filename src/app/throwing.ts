@@ -57,15 +57,18 @@ export class Hand {
     b.velocity.setZero();
   }
 
-  /** Release with the estimator's velocity. Returns what was thrown, if anything. */
-  release(estimator: ThrowEstimator): ThrowRecord | null {
+  /**
+   * Release with the estimator's velocity. Returns what was thrown, if anything.
+   * `gain` is 1 for tracked controllers; the desktop fallback scales its short mouse flicks.
+   */
+  release(estimator: ThrowEstimator, gain = 1): ThrowRecord | null {
     const prop = this.held;
     if (!prop) return null;
     this.held = null;
     prop.held = false;
     const est = this.history.length >= estimator.window + 1 ? estimator : this.history.length >= 2 ? lastFrame : null;
     const v = est ? est.estimate(this.history) : { x: 0, y: 0, z: 0 };
-    const vel = new THREE.Vector3(v.x, v.y, v.z);
+    const vel = new THREE.Vector3(v.x, v.y, v.z).multiplyScalar(gain);
     if (vel.length() > MAX_THROW_SPEED) vel.setLength(MAX_THROW_SPEED);
     prop.body.type = CANNON.Body.DYNAMIC;
     prop.body.velocity.set(vel.x, vel.y, vel.z);
@@ -100,6 +103,7 @@ export class TraceLayer {
 
   /** Trace that records a prop's position every frame while it flies. */
   follow(prop: Prop, color = '#f0883e'): void {
+    for (const tr of this.traces) if (tr.follow === prop) tr.follow = undefined;
     this.add(240, color, 6, prop);
   }
 
@@ -117,7 +121,7 @@ export class TraceLayer {
   /** Small markers for tracked hand samples (e.g. the scripted swing). */
   points(samples: readonly PoseSample[], color: string, life = 8): void {
     const geo = new THREE.BufferGeometry().setFromPoints(samples.map((s) => new THREE.Vector3(s.p.x, s.p.y, s.p.z)));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size: 0.025, transparent: true }));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size: 0.012, transparent: true }));
     this.scene.add(pts);
     this.traces.push({ line: pts as unknown as THREE.Line, age: 0, life, n: samples.length });
   }

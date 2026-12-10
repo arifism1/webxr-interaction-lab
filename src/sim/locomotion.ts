@@ -117,7 +117,9 @@ function smoothRoute(route: readonly Waypoint[], mode: LocoMode, p: LocoParams, 
       const snaps = Math.round(Math.abs(err) / p.snapAngle);
       disc += snaps;
       yaw += Math.sign(err) * snaps * p.snapAngle;
-      for (let k = 0; k < Math.round((snaps * p.snapPause) / dt); k++) step(speed > 1e-3, 0);
+      // The player stops to flick the stick: no translation during the snap pause.
+      if (snaps > 0) speed = 0;
+      for (let k = 0; k < Math.round((snaps * p.snapPause) / dt); k++) step(false, 0);
     }
     const isLast = i === route.length - 1;
     for (let guard = 0; guard < 1e6; guard++) {

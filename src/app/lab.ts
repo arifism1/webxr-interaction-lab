@@ -17,6 +17,8 @@ import { Hud, type HudState } from './hud.ts';
 
 /** Default estimator for the demo (set from the benchmark's decision). */
 export const DEFAULT_ESTIMATOR = 'quad-3';
+/** Mouse flicks sweep a shorter arc than an arm swing, so desktop throws get a fixed boost. */
+const DESKTOP_THROW_GAIN = 1.6;
 
 const tmpV = new THREE.Vector3();
 const tmpDir = new THREE.Vector3();
@@ -110,7 +112,7 @@ export function runLab(): void {
     if (e.button === 2 && loco.mode === 'teleport') aimingDesktop = true;
   });
   addEventListener('mouseup', (e) => {
-    if (e.button === 0) onThrow(desktopHand.release(estimator));
+    if (e.button === 0) onThrow(desktopHand.release(estimator, DESKTOP_THROW_GAIN));
     if (e.button === 2 && aimingDesktop) {
       aimingDesktop = false;
       const landing = aimDesktop();
