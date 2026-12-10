@@ -4,11 +4,11 @@
 
 **A neon carnival throwing gallery for WebXR headsets that also plays on desktop and phones.** Topple a can pyramid, smash bottles, flip ducks on moving rails and ring the far bonus bell, all in 60 seconds. Under the hood, the throw physics, the locomotion comfort defaults and the render budget each come from a seeded benchmark in this repo.
 
-![Knockdown Alley mid-round: a can pyramid toppling with the combined "+points · N CANS" pop-up, the prize wall and the bonus bell behind](docs/screenshot.png)
+![Knockdown Alley trailer, captured from the game's self-playing attract mode](media/trailer.gif)
 
-> **Key findings** (from [`results/summary.json`](results/summary.json); 6 seeds, mean [95% bootstrap CI]. These will be refreshed after the final benchmark run.)
-> - **Throw estimator:** quad-3: 14.4 [14.2, 14.6] cm median miss vs 53.0 [52.1, 54.0] cm for a 5-frame velocity average and 16.1 [15.9, 16.4] cm for last-frame (1.5 mm noise, 6 seeds).
-> - **Render budget:** draw calls for 500 props are plain 206 / instanced 5 / merged 5. render()+finish CPU time is plain 0.397 [0.333, 0.460] ms, instanced 0.078 [0.050, 0.111] ms and merged 0.061 [0.039, 0.085] ms on ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version).
+> **Key findings** (from [`results/summary.json`](results/summary.json); 6 seeds, mean [95% bootstrap CI])
+> - **Throw estimator:** quad-3: 14.4 [14.2, 14.6] cm median miss, vs 53.0 [52.1, 54.0] cm for a 5-frame velocity average and 16.1 [15.9, 16.4] cm for last-frame (1.5 mm noise, 6 seeds).
+> - **Shipped scene:** 103 [103, 103] draw calls, 3.73 [3.64, 3.81] ms work per frame, p95 6.23 [5.73, 6.73] ms against the 13.9 ms budget; static meshes merged 77 [77, 77] → 21 [21, 21].
 > - **Locomotion:** teleport 21.4 [21.3, 21.6] s vs smooth 31.5 [31.1, 32.0] s per route; artificial motion 0 s vs 31.5 [31.1, 32.0] s; teleport costs 35.0 [34.7, 35.3] discontinuities.
 
 ## Overview
@@ -67,9 +67,10 @@ In VR a panel menu works with the controller ray (classic, rush, tutorial, turn 
 
 ## Play
 
-**https://gamedev-portfolio-eight.vercel.app/play/webxr-interaction-lab/index.html**
+- **Play now:** https://gamedev-portfolio-eight.vercel.app/play/webxr-interaction-lab/
+- **Game page:** https://gamedev-portfolio-eight.vercel.app/games/webxr-interaction-lab/
 
-Desktop browsers, phones and tablets, and WebXR headsets (or the Immersive Web Emulator). The v1 engineering lab is still at `?lab`, and the render-budget page is at `?bench=perf`.
+It runs in desktop browsers, on phones and tablets, and on WebXR headsets (or in the Immersive Web Emulator). The v1 engineering lab is still at `?lab`, the render-budget page at `?bench=perf`, and the self-playing trailer mode at `?attract=1`.
 
 ## Tech
 
@@ -145,51 +146,66 @@ flowchart LR
 
 ## Decisions
 
+Each choice is made by a fixed rule on the tuning seeds (1, 2, 3) and then checked on the held-out seeds (101, 102, 103). The evidence lines are copied verbatim from `results/summary.json`.
+
 ### 1. Throw-velocity estimator: **quad-3**
 - **Options:** last-frame, mean-3/5/10, lsq-3/5/10 and quad-3/5/10.
-- **Evidence (rule and numbers from the summary):** Rule: lowest mean per-seed median miss on tuning seeds at 1.5 mm noise. quad-3 14.2 [14.0, 14.6] cm vs runner-up last-frame 16.1 [15.8, 16.6] cm; paired difference -1.9 [-2.1, -1.7] cm (tuning), -1.6 [-1.9, -1.4] cm (held-out). Held-out: quad-3 14.6 [14.5, 14.7] cm, rank 1 of 10 (held-out agrees). The common 5-frame average misses by 53.2 [52.3, 54.1] cm.
-- **Why:** at release the hand is still on a curved, fast path. Any window average estimates the velocity at the middle of its window, which is in the past. So it reports a slower velocity, pointing in an older direction. quad-3 fits that curvature and evaluates it at the expected release instant, while still averaging noise over 4 samples. last-frame has no lag but carries the full noise.
-- **What a less experienced developer would get wrong:** averaging the last N frames because the throw "feels smoother" in testing. The average hides the noise but lags and undershoots, so throws fall short and drift in direction. mean-10 has a speed bias of -23.5 [-23.8, -23.3] % and a velocity error of 41.4 [41.2, 41.7] %, against 3.8 [3.7, 3.9] % for quad-3. Even mean-5 has a speed bias of -6.6 [-6.7, -6.5] %.
+- **Evidence:** Rule: lowest mean per-seed median miss on tuning seeds at 1.5 mm noise. quad-3 14.2 [14.0, 14.6] cm vs runner-up last-frame 16.1 [15.8, 16.6] cm; paired difference -1.9 [-2.1, -1.7] cm (tuning), -1.6 [-1.9, -1.4] cm (held-out). Held-out: quad-3 14.6 [14.5, 14.7] cm, rank 1 of 10 (held-out agrees). The common 5-frame average misses by 53.2 [52.3, 54.1] cm.
+- **Why:** at release the hand is still on a curved, fast path. Any window average estimates the velocity at the middle of its window, which is in the past, so it reports a slower velocity pointing in an older direction. quad-3 fits that curvature and evaluates it at the expected release instant, while still averaging noise over 4 samples. last-frame has no lag but carries the full noise.
+- **What a less experienced developer would get wrong:** averaging the last N frames because the throw "feels smoother" in testing. The average hides the noise but lags and undershoots, so throws fall short and drift. The averaging-lag headline: -23.5 [-23.8, -23.3] % speed bias (mean-10); a 10-frame average reports 41.4 [41.2, 41.7] % velocity error vs 3.8 [3.7, 3.9] % for quad-3.
 
 ### 2. Sensitivity to tracking noise: **0.5 mm → last-frame, 1.5 mm → quad-3, 3 mm → quad-5, 5 mm → quad-5**
+- **Options:** all ten estimators, re-scored at 0.5, 1.5, 3 and 5 mm of tracking noise on the same throws.
 - **Evidence:** Best estimator by tuning-seed median miss at 0.5, 1.5, 3, 5 mm noise: 0.5 mm last-frame (11.2 [10.8, 11.5] cm); 1.5 mm quad-3 (14.2 [14.0, 14.6] cm); 3 mm quad-5 (20.9 [19.7, 21.6] cm); 5 mm quad-5 (26.3 [25.1, 27.1] cm). Held-out seeds differ: 0.5 mm quad-3, 1.5 mm quad-3, 3 mm quad-3, 5 mm quad-5.
-- **Where the held-out seeds disagree:** they pick a different winner at 0.5 mm and at 3 mm. In both places the two candidates' tuning CIs overlap: last-frame 11.2 [10.8, 11.5] vs quad-3 11.5 [11.4, 11.5] cm at 0.5 mm, and quad-3 20.9 [19.7, 21.8] vs quad-5 20.9 [19.7, 21.6] cm at 3 mm. Only 1.5 mm and 5 mm have a winner that both seed sets agree on.
-- **Choice for the demo:** quad-3 stays the default. The estimator is switchable at runtime (E or B/Y). With noisier tracking, around 5 mm, the wider quad-5 window wins on both seed sets.
-- **What a less experienced developer would get wrong:** picking the estimator at one noise level, typically their own headset in good lighting, and shipping it. The best window moves with tracking quality. The sweep should be re-run with the noise measured on the target device.
+- **Why:**
+  - The held-out seeds disagree at 0.5 mm and at 3 mm. In both places the two candidates' tuning CIs overlap (see the noise table under Results).
+  - Only 1.5 mm, the default, and 5 mm have a winner both seed sets agree on.
+  - So the game ships quad-3 for typical tracking. At high noise the longer quad-5 window wins on both seed sets.
+- **What a less experienced developer would get wrong:** picking the estimator at one noise level, typically their own headset in good lighting, and shipping it. The best window moves with tracking quality, so the sweep should be re-run with the noise measured on the target device.
 
-### 3. Static decor rendering: **merged** (held-out picks instanced)
-- **Evidence:** Rule: lowest render()+finish CPU + update ms on tuning seeds with no moving props. plain 0.325 ms, 206 draw calls; instanced 0.076 ms, 5 draw calls; merged 0.037 ms, 5 draw calls. Paired difference vs instanced: -0.039 [-0.103, -0.001] ms. Held-out picks instanced. All modes are far under the 13.9 ms budget on this desktop GPU; the draw-call count is the part that carries over to a standalone headset.
-- **Reading it honestly:** the merged vs instanced gap is at the edge of the CI, and the held-out seeds prefer instanced, so the evidence does not separate them. What does separate the modes is draw calls: 5 for both batched modes against 206 for plain. Merged is kept for static decor because it is the rule's pick and needs no per-instance data.
+### 3. Repeated static props: **instanced (merged is practically equivalent: same 5 draw calls, 0.006 ms apart, under 1% of the 13.9 ms budget)**
+- **Options:** 500 props from 4 geometry types, drawn as plain meshes, one `InstancedMesh` per geometry, or one merged geometry per geometry type.
+- **Evidence:** Rule: lowest render()+finish CPU + update ms on tuning seeds with no moving props. plain 0.435 ms, 206 draw calls; instanced 0.044 ms, 5 draw calls; merged 0.049 ms, 5 draw calls. Paired difference vs merged: -0.006 [-0.006, -0.005] ms. Held-out picks instanced (agrees). All modes are far under the 13.9 ms budget on this desktop GPU; the draw-call count is the part that carries over to a standalone headset.
+- **Why:** the paired difference excludes zero, so instancing wins on the rule. But it is a few microseconds on a 13.9 ms budget, so the real result is that both batched modes collapse 206 draw calls into 5.
 - **Why plain shows 206 draw calls, not 500 (checked in the code):**
-  - Plain meshes keep three.js's default `frustumCulled = true`. `WebGLRenderer.projectObject` skips any object whose bounding sphere is outside the camera frustum, so only the props in view are drawn. The figure is the maximum per frame along the camera path, and includes one call for the floor.
-  - An `InstancedMesh` is culled as one bounding sphere around all its instances, and a merged geometry's bounding sphere spans every prop. Both therefore draw everything each frame: 5 calls (4 geometry types plus the floor) and 63502 triangles, against 26928 [25986, 28230] for plain. Batching wins here despite drawing more triangles.
-- **What a less experienced developer would get wrong:** reading GPU cost off a desktop GPU, where every mode fits easily (GPU-synced 1.89 [1.70, 2.10] ms for plain), and concluding draw calls don't matter. On a standalone headset the CPU cost of each draw call is what runs out first. Count draw calls; don't trust milliseconds measured on an M2.
+  - Plain meshes keep three.js's default `frustumCulled = true`, and `WebGLRenderer.projectObject` skips any mesh whose bounding sphere is outside the view.
+  - An `InstancedMesh`, or a merged geometry, is culled as one bounding sphere that spans every prop. Both therefore draw all 63502 triangles every frame and still win.
+- **What a less experienced developer would get wrong:** judging GPU cost on a desktop GPU, where every mode fits easily, and concluding draw calls don't matter. On a standalone headset the per-draw CPU cost runs out first, so count draw calls.
 
-### 4. Dynamic props (50 moving per frame): **merged or instanced (tied within 95% CI)**
-- **Evidence:** Rule: lowest render()+finish CPU + per-frame update ms on tuning seeds with 50 props moving. plain 0.379 ms (update 0.003 ms); instanced 0.088 ms (update 0.014 ms); merged 0.068 ms (update 0.020 ms). Paired difference vs instanced: -0.020 [-0.062, 0.008] ms. Held-out picks merged (agrees).
-- **Reading it honestly:** at this scale the M2 shows no penalty for moving props in a merged mesh. The cost appears in the per-frame update time (all six seeds): merged 0.022 [0.019, 0.026] ms vs instanced 0.014 [0.010, 0.017] ms. The reason is in the code: each move rewrites that prop's vertices in the shared buffer and re-uploads the whole position attribute, while an instanced move writes one 4×4 matrix.
-- **Choice for the demo:** the 10 grabbable props stay individual meshes, because each needs its own physics body and raycast target.
-- **What a less experienced developer would get wrong:** merging dynamic props because "fewer draw calls is always better". Every moved prop then means rewriting vertices and re-uploading a shared buffer, and the props lose their individual identity for picking and physics. This bench at 50 props does not show the cost in milliseconds, so the decision rests on how the cost scales and on code complexity, not on this run.
+### 4. Repeated dynamic props: **instanced (merged is practically equivalent: same 5 draw calls, 0.052 ms apart, under 1% of the 13.9 ms budget)**
+- **Options:** the same three modes with 50 props moving every frame.
+- **Evidence:** Rule: lowest render()+finish CPU + per-frame update ms on tuning seeds with 50 props moving. plain 0.374 ms (update 0.002 ms); instanced 0.062 ms (update 0.012 ms); merged 0.114 ms (update 0.031 ms). Paired difference vs merged: -0.052 [-0.076, -0.033] ms. Held-out picks instanced (agrees).
+- **Why:** instancing moves a prop by rewriting one 4×4 matrix. A merged mesh must rewrite that prop's vertices and re-upload the whole position buffer. At 50 movers this is still small, but merged already has more than double the per-frame update cost, and that cost grows with the number of moving props and vertices.
+- **What a less experienced developer would get wrong:** merging dynamic props because "fewer draw calls is always better", then paying vertex rewrites and buffer uploads every frame and losing per-prop identity for picking and physics.
 
 ### 5. Default locomotion: **teleport**
+- **Options:** teleport, smooth, smooth + vignette, and smooth + vignette + snap turning.
 - **Evidence:** Rule: least artificial motion among modes whose route time is within 25% of the fastest (tuning seeds). teleport 21.4 s route, 0.0 s motion; smooth 31.5 s route, 31.5 s motion; smooth-vignette 31.5 s route, 31.5 s motion; smooth-vignette-snap 32.9 s route, 28.8 s motion. Held-out picks teleport (agrees).
-- **Why:** teleport is both the fastest over these routes and free of artificial continuous motion. Its cost is 35.0 [34.7, 35.3] discontinuities per route (hops plus snap turns), and those are handled with a short fade.
-- **What a less experienced developer would get wrong:** defaulting to smooth locomotion with no vignette and no snap turn because it feels natural to the developer, who is already used to VR. That exposes every player to 31.5 [31.1, 32.0] s of full-view artificial motion per route, with artificial turns at 90 °/s.
+- **Why:** over these routes teleport is both the fastest and free of artificial continuous motion. Its cost is discontinuities (hops and snap turns), which a short fade covers.
+- **What a less experienced developer would get wrong:** defaulting to smooth locomotion with no vignette and no snap turn because it feels natural to someone already used to VR. That exposes every player to full-view artificial motion and continuous artificial turning.
 
-### 6. Smooth-locomotion option: **smooth + vignette + snap turn**
+### 6. Smooth-locomotion option: **smooth + vignette + snap turn** (`smooth-vignette-snap`)
+- **Options:** the three smooth variants.
 - **Evidence:** Rule: lowest peak artificial turn rate, then least visible-flow seconds, among smooth variants (tuning seeds). smooth 31.5 s visible flow, peak turn 90°/s; smooth-vignette 12.8 s visible flow, peak turn 90°/s; smooth-vignette-snap 13.7 s visible flow, peak turn 0°/s. Held-out picks smooth-vignette-snap (agrees).
-- **Why:** the vignette cuts visible flow from 31.5 [31.1, 32.0] s to 12.8 [12.7, 13.0] s. Snap turning removes continuous artificial rotation entirely, at the cost of slightly more visible flow (13.7 [13.6, 13.9] s) and 16.5 [16.3, 16.7] discontinuities. The rule ranks rotation first because artificial rotation is commonly treated as the stronger discomfort cue. That ordering is a design assumption, not something this repo measures.
-- **What a less experienced developer would get wrong:** treating "add a vignette" as the whole comfort fix while keeping 90 °/s smooth turning. The vignette does not change the peak artificial turn rate.
+- **Why:**
+  - The vignette cuts visible flow sharply.
+  - Snap turning removes continuous artificial rotation entirely, at the cost of slightly more visible flow and some discontinuities.
+  - The rule ranks rotation first because artificial rotation is commonly treated as the stronger discomfort cue. That ordering is a design assumption, not something measured here.
+- **What a less experienced developer would get wrong:** treating "add a vignette" as the whole comfort fix while keeping smooth turning. The vignette does not change the peak artificial turn rate.
+
+### 7. Shipped scene budget: **ships within the 13.9 ms budget (unique static scenery merged per material, repeated props instanced)**
+- **Options:** the shipped game scene as built: three stations, the prize wall, the arcade cabinets, particles, pop-ups and HUD, during a scripted round.
+- **Evidence:** Rule: the upper 95% CI of per-seed p95 frame work must stay under 13.9 ms on the tuning seeds. Tuning p95 6.07 [6.00, 6.20] ms, held-out p95 6.40 [5.20, 7.20] ms (held-out agrees); 103 [103, 103] draw calls per frame with 77 [77, 77] static meshes merged into 21 [21, 21]. Measured on a desktop GPU, so the draw-call count is the part that transfers to a standalone headset.
+- **Why this does not contradict decisions 3 and 4:** the scene uses both techniques, each where it applies.
+  - **Merged:** counters, panels, side walls, shelves, crates, trims and posts are unique meshes, each with its own size and position. With nothing repeated there is nothing to instance, so they are merged per material.
+  - **Instanced:** repeated, often moving things use one `InstancedMesh` each: cans, bottles, balls, plush toys and their eyes, string lights and particles. That matches decisions 3 and 4.
+- **What a less experienced developer would get wrong:** reading the 500-prop benchmark as "instancing beats merging" and trying to instance one-off scenery (which saves nothing), or merging the cans and bottles (which breaks per-object physics and pays per-frame vertex uploads).
 
 ## Results
 
-All values are mean [95% bootstrap CI] over seeds, generated by `tools/summarize.mjs` from `results/raw/*.json` (full tables also in [`results/tables.md`](results/tables.md)).
+All values are mean [95% bootstrap CI] over seeds, generated by `tools/summarize.mjs` from `results/raw/*.json` (also in [`results/tables.md`](results/tables.md)).
 
-![Median miss by estimator](results/throw-miss-by-estimator.svg)
 
-![Velocity error vs window N](results/throw-velocity-error-vs-window.svg)
-
-![Miss vs tracking noise](results/throw-noise-sweep.svg)
 
 ### Throw estimators at 1.5 mm tracking noise (500 throws per seed)
 
@@ -208,6 +224,10 @@ Velocity error, bias, direction error and hit share use all six seeds; the miss 
 | quad-5 | 18.3 [17.7, 19.4] | 18.3 [17.6, 18.8] | 4.8 [4.7, 4.8] | 2.7 [2.7, 2.7] | 2.02 [1.99, 2.06] | 41 [39, 42] % |
 | quad-10 | 83.5 [82.7, 84.5] | 83.8 [81.7, 85.5] | 17.1 [16.9, 17.3] | 9.7 [9.7, 9.7] | 7.49 [7.35, 7.63] | 0 [0, 0] % |
 
+![Median miss distance at the wall by estimator](results/throw-miss-by-estimator.svg)
+
+![Velocity error % vs window N](results/throw-velocity-error-vs-window.svg)
+
 ### Median miss (cm) vs tracking noise, tuning seeds
 
 | Noise mm | last-frame | mean-3 | mean-5 | lsq-3 | quad-3 | quad-5 | Best (tuning) | Best (held-out) |
@@ -217,22 +237,24 @@ Velocity error, bias, direction error and hit share use all six seeds; the miss 
 | 3 | 25.6 [24.9, 26.3] | 34.1 [33.7, 34.4] | 53.1 [52.3, 54.0] | 34.4 [33.9, 34.6] | 20.9 [19.7, 21.8] | 20.9 [19.7, 21.6] | quad-5 | quad-3 |
 | 5 | 39.1 [37.2, 40.3] | 37.1 [36.2, 38.3] | 53.6 [52.7, 54.5] | 36.7 [36.2, 37.2] | 30.7 [29.1, 31.5] | 26.3 [25.1, 27.1] | quad-5 | quad-5 |
 
+![Miss distance vs tracking noise](results/throw-noise-sweep.svg)
+
 ### Render budget: 500 props, ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)
 
 Chromium launch: headless-shell (headless), flags --disable-gpu-vsync --disable-frame-rate-limit --ignore-gpu-blocklist --enable-gpu. Draw calls and triangles are the maximum per frame along the camera path; "GPU-synced" adds a 1-pixel readback that waits for the GPU.
 
 | Mode | Moving props | Draw calls | Triangles | render()+finish ms | GPU-synced ms | rAF frame ms | rAF p95 ms | Update ms |
 |---|---|---|---|---|---|---|---|---|
-| plain | 0 | 206 [202, 210] | 26928 [25986, 28230] | 0.397 [0.333, 0.460] | 1.89 [1.70, 2.10] | 1.97 [1.77, 2.20] | 4.37 [3.48, 5.30] | 0.000 [0.000, 0.000] |
-| instanced | 0 | 5 [5, 5] | 63502 [63502, 63502] | 0.078 [0.050, 0.111] | 1.43 [1.23, 1.62] | 1.55 [1.31, 1.78] | 2.42 [1.72, 3.17] | 0.000 [0.000, 0.001] |
-| merged | 0 | 5 [5, 5] | 63502 [63502, 63502] | 0.061 [0.039, 0.085] | 1.51 [1.24, 1.81] | 1.60 [1.32, 1.93] | 2.87 [1.80, 4.22] | 0.001 [0.000, 0.001] |
-| plain | 50 | 206 [202, 210] | 26916 [25956, 28220] | 0.446 [0.369, 0.519] | 1.91 [1.68, 2.09] | 2.02 [1.76, 2.22] | 3.38 [2.67, 4.12] | 0.004 [0.002, 0.007] |
-| instanced | 50 | 5 [5, 5] | 63502 [63502, 63502] | 0.079 [0.054, 0.105] | 1.31 [1.13, 1.47] | 1.43 [1.22, 1.64] | 1.97 [1.52, 2.40] | 0.014 [0.010, 0.017] |
-| merged | 50 | 5 [5, 5] | 63502 [63502, 63502] | 0.059 [0.047, 0.074] | 1.26 [1.09, 1.45] | 1.35 [1.16, 1.57] | 2.03 [1.50, 2.62] | 0.022 [0.019, 0.026] |
+| plain | 0 | 206 [202, 210] | 26928 [25986, 28230] | 0.441 [0.373, 0.514] | 1.64 [1.48, 1.82] | 1.73 [1.55, 1.93] | 2.35 [1.90, 2.92] | 0.000 [0.000, 0.000] |
+| instanced | 0 | 5 [5, 5] | 63502 [63502, 63502] | 0.043 [0.039, 0.046] | 1.10 [1.05, 1.16] | 1.15 [1.10, 1.22] | 1.40 [1.27, 1.58] | 0.001 [0.000, 0.001] |
+| merged | 0 | 5 [5, 5] | 63502 [63502, 63502] | 0.051 [0.042, 0.063] | 1.15 [1.08, 1.25] | 1.23 [1.13, 1.36] | 1.48 [1.32, 1.73] | 0.000 [0.000, 0.000] |
+| plain | 50 | 206 [202, 210] | 26916 [25956, 28220] | 0.413 [0.357, 0.475] | 1.55 [1.42, 1.69] | 1.63 [1.49, 1.80] | 2.02 [1.75, 2.30] | 0.002 [0.002, 0.003] |
+| instanced | 50 | 5 [5, 5] | 63502 [63502, 63502] | 0.049 [0.046, 0.053] | 1.12 [1.08, 1.15] | 1.19 [1.15, 1.23] | 1.40 [1.32, 1.53] | 0.011 [0.009, 0.013] |
+| merged | 50 | 5 [5, 5] | 63502 [63502, 63502] | 0.078 [0.066, 0.090] | 1.28 [1.20, 1.36] | 1.40 [1.30, 1.51] | 2.03 [1.62, 2.62] | 0.029 [0.024, 0.032] |
 
-![Frame cost vs 13.9 ms budget](results/render-frame-ms-vs-budget.svg)
+![Frame cost by render mode vs 13.9 ms budget](results/render-frame-ms-vs-budget.svg)
 
-![render() + finish CPU time by mode](results/render-cpu-by-mode.svg)
+![CPU cost of render() + finish by mode](results/render-cpu-by-mode.svg)
 
 ### Locomotion comfort proxies (50 routes of 10 legs per seed)
 
@@ -246,6 +268,24 @@ Proxies only, no user study. "View covered" is the vignette (smooth modes) or th
 | smooth-vignette-snap | 32.9 [32.5, 33.3] | 28.8 [28.3, 29.2] | 0 [0, 0] | 16.5 [16.3, 16.7] | 48 [48, 48] | 13.7 [13.6, 13.9] |
 
 ![Locomotion proxies by mode](results/locomotion-proxies.svg)
+
+### Shipped scene (Knockdown Alley, scripted round, 600 frames per seed), ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)
+
+Work = game update + physics + render() + gl.finish() on the CPU timeline, at 1280x720 and DPR 1, headless Chromium with vsync off. Budget 13.9 ms (72 Hz).
+
+| Metric | Mean [95% CI] over seeds |
+|---|---|
+| Draw calls per frame (mean) | 102.8 [102.7, 102.9] |
+| Draw calls per frame (max) | 111 [110, 111] |
+| Triangles per frame (mean) | 95615 [95614, 95615] |
+| Work ms per frame (mean) | 3.73 [3.64, 3.81] |
+| Work ms per frame (p95) | 6.23 [5.73, 6.73] |
+| Work ms per frame (max) | 61.82 [54.67, 70.37] |
+| render() + finish ms (mean) | 1.75 [1.67, 1.84] |
+| Static meshes before merge | 77 [77, 77] |
+| Static meshes after merge | 21 [21, 21] |
+
+![Shipped scene frame work vs 13.9 ms budget](results/scene-work-vs-budget.svg)
 
 ## Reproduce
 
@@ -275,17 +315,16 @@ npm run dev                              # play locally; ?attract=1 self-playing
 
 ## Limitations
 
-- **No XR hardware testing.** Neither the game nor the lab was tested on a headset or in the Immersive Web Emulator during this sprint. The XR path uses standard WebXR APIs only (controllers, `xr-standard` gamepad mapping, `local-floor`), but it has not been verified on hardware. Embedding the page in an iframe requires `allow="xr-spatial-tracking"`.
-- **Scripted throws, not human ones.** The swing is a scripted arc, not recorded throws. Tracking noise is modelled as independent Gaussian noise per sample; real runtime noise is correlated and includes pose-prediction error. The estimator ranking depends on how sharply the hand path curves at release and on the noise level, as the sweep shows.
-- **Comfort proxies only.** There is no user study. The smooth-option rule ranks artificial rotation first by assumption.
-- **Desktop GPU in headless Chromium.** The perf numbers come from a desktop M2 (ANGLE Metal) in headless Chromium with vsync off. They are not standalone-headset numbers, and every mode is far below 13.9 ms. Draw calls are the signal that transfers.
-- **Machine load during the perf run.** Other benchmark jobs and builds were active. The 1/5/15-minute load averages at the start were `[3.203125, 3.81884765625, 3.83447265625]` (`meta.loadavg` in `results/raw/perf.json`).
-- **Three seeds per split.** Bootstrap CIs over three per-seed values are coarse. Within-seed sample sizes are larger (500 throws, 50 routes, 300 frames).
-- **Desktop and touch throws:** a mouse flick or swipe drives a virtual hand whose motion feeds the same quad-3 estimator. Desktop throws are scaled by a fixed gain, and the horizontal heading is pulled toward the crosshair (aim assist). VR throws use the raw estimate with no assist.
-- **Lab (`?lab`) desktop fallback differences:**
-  - Throws get a fixed 1.6× gain because a mouse flick sweeps a shorter arc than an arm.
-  - Headless Chromium refuses pointer lock, so the lab falls back to free mouse look.
-  - The lab's own frame rate in headless Chromium is limited by compositing; the HUD figures in the screenshot come from headed Chromium.
-- **Nothing was cut** from the planned scope.
+- **No XR hardware testing.** Neither the game nor the lab has been tested on a headset or in the Immersive Web Emulator. The XR path uses standard WebXR APIs only (controllers, `xr-standard` gamepad mapping, `local-floor`, haptic actuators when present). It never runs when WebXR is unavailable, but it is unverified on hardware. Embedding the page in an iframe requires `allow="xr-spatial-tracking"`.
+- **Comfort proxies only.** Comfort is measured by proxies, with no user study. The smooth-option rule ranks artificial rotation first by assumption.
+- **Desktop GPU.** All timings come from a desktop Apple M2 (ANGLE Metal) in Chromium. They are not standalone-headset numbers. Draw calls and the batching strategy are what transfer.
+- **Benchmark setup:**
+  - Headless Chromium needed `--disable-gpu-vsync --disable-frame-rate-limit` for both browser benchmarks; without them it paces the game's frames far below the display rate.
+  - The shipped-scene max frame is much higher than its p95 (see the table): occasional spikes, such as the first-use texture uploads for pop-ups.
+  - The load average at the start of each run is in `meta.loadavg` in the raw JSON.
+- **Throw model:** a scripted arc, not recorded human throws. Tracking noise is independent Gaussian noise per sample; real runtime noise is correlated and includes pose-prediction error.
+- **Gamepad throws bypass the estimator.** A pad has no hand motion, so it throws along the crosshair with a charged speed.
+- **Desktop and touch throws:** a mouse flick or swipe drives a virtual hand that feeds the same quad-3 estimator. They get a fixed gain, and the horizontal heading is pulled toward the crosshair (aim assist). VR throws use the raw estimate with no assist.
+- **Three seeds per split.** Bootstrap CIs over three per-seed values are coarse. Within-seed sample sizes are larger (500 throws, 50 routes, 300 or 600 frames).
 
 Built with Claude Code assistance.

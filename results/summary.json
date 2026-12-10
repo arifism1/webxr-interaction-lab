@@ -1,6 +1,6 @@
 {
   "project": "webxr-interaction-lab",
-  "generatedAt": "2026-12-10T09:24:10.701Z",
+  "generatedAt": "2026-12-10T09:25:57.777Z",
   "seeds": {
     "tuning": [
       1,
@@ -425,13 +425,13 @@
       "evidence": "Best estimator by tuning-seed median miss at 0.5, 1.5, 3, 5 mm noise: 0.5 mm last-frame (11.2 [10.8, 11.5] cm); 1.5 mm quad-3 (14.2 [14.0, 14.6] cm); 3 mm quad-5 (20.9 [19.7, 21.6] cm); 5 mm quad-5 (26.3 [25.1, 27.1] cm). Held-out seeds differ: 0.5 mm quad-3, 1.5 mm quad-3, 3 mm quad-3, 5 mm quad-5."
     },
     {
-      "title": "Static decor rendering",
-      "choice": "instanced",
+      "title": "Repeated static props (500 props, 4 geometries)",
+      "choice": "instanced (merged is practically equivalent: same 5 draw calls, 0.006 ms apart, under 1% of the 13.9 ms budget)",
       "evidence": "Rule: lowest render()+finish CPU + update ms on tuning seeds with no moving props. plain 0.435 ms, 206 draw calls; instanced 0.044 ms, 5 draw calls; merged 0.049 ms, 5 draw calls. Paired difference vs merged: -0.006 [-0.006, -0.005] ms. Held-out picks instanced (agrees). All modes are far under the 13.9 ms budget on this desktop GPU; the draw-call count is the part that carries over to a standalone headset."
     },
     {
-      "title": "Dynamic props (50 moving per frame)",
-      "choice": "instanced",
+      "title": "Repeated dynamic props (50 of 500 moving per frame)",
+      "choice": "instanced (merged is practically equivalent: same 5 draw calls, 0.052 ms apart, under 1% of the 13.9 ms budget)",
       "evidence": "Rule: lowest render()+finish CPU + per-frame update ms on tuning seeds with 50 props moving. plain 0.374 ms (update 0.002 ms); instanced 0.062 ms (update 0.012 ms); merged 0.114 ms (update 0.031 ms). Paired difference vs merged: -0.052 [-0.076, -0.033] ms. Held-out picks instanced (agrees)."
     },
     {
@@ -446,7 +446,7 @@
     },
     {
       "title": "Shipped scene budget",
-      "choice": "ships within the 13.9 ms budget (static scenery merged, repeats instanced)",
+      "choice": "ships within the 13.9 ms budget (unique static scenery merged per material, repeated props instanced)",
       "evidence": "Rule: the upper 95% CI of per-seed p95 frame work must stay under 13.9 ms on the tuning seeds. Tuning p95 6.07 [6.00, 6.20] ms, held-out p95 6.40 [5.20, 7.20] ms (held-out agrees); 103 [103, 103] draw calls per frame with 77 [77, 77] static meshes merged into 21 [21, 21]. Measured on a desktop GPU, so the draw-call count is the part that transfers to a standalone headset."
     }
   ]

@@ -1,6 +1,6 @@
 # Results tables
 
-Generated 2026-12-10T09:24:10.701Z by tools/summarize.mjs. Values are mean [95% bootstrap CI] over seeds.
+Generated 2026-12-10T09:25:57.777Z by tools/summarize.mjs. Values are mean [95% bootstrap CI] over seeds.
 
 ## Throw estimators at 1.5 mm tracking noise (500 throws per seed)
 

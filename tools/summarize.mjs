@@ -207,14 +207,21 @@ if (perfRaw) {
     return { other, dd, tied: !sig(dd) };
   };
   const tS = perfTie(staticPick, d0), tD = perfTie(dynPick, dMax);
+  // A statistically clear winner can still be practically irrelevant: under 1% of the frame budget.
+  const practical = budget * 0.01;
+  const choiceFor = (pickM, t, d) => {
+    if (t.tied) return `${pickM} or ${t.other} (tied within 95% CI; both ${calls(pickM).toFixed(0)} draw calls)`;
+    if (Math.abs(t.dd.mean) < practical) return `${pickM} (${t.other} is practically equivalent: same ${calls(pickM).toFixed(0)} draw calls, ${Math.abs(t.dd.mean).toFixed(3)} ms apart, under 1% of the ${budget.toFixed(1)} ms budget)`;
+    return pickM;
+  };
   summary.decisions.push({
-    title: 'Static decor rendering',
-    choice: tS.tied ? `${staticPick} or ${tS.other} (tied within 95% CI; both ${calls(staticPick).toFixed(0)} draw calls)` : staticPick,
+    title: 'Repeated static props (500 props, 4 geometries)',
+    choice: choiceFor(staticPick, tS, d0),
     evidence: `Rule: lowest render()+finish CPU + update ms on tuning seeds with no moving props. ${modes.map((m) => `${m} ${tuneCost(m, d0).toFixed(3)} ms, ${calls(m).toFixed(0)} draw calls`).join('; ')}. Paired difference vs ${tS.other}: ${f(tS.dd, 3)} ms. Held-out picks ${heldStatic}${heldStatic === staticPick ? ' (agrees)' : ''}. All modes are far under the ${budget.toFixed(1)} ms budget on this desktop GPU; the draw-call count is the part that carries over to a standalone headset.`,
   });
   if (dyns.length > 1) summary.decisions.push({
-    title: `Dynamic props (${dMax} moving per frame)`,
-    choice: tD.tied ? `${dynPick} or ${tD.other} (tied within 95% CI)` : dynPick,
+    title: `Repeated dynamic props (${dMax} of 500 moving per frame)`,
+    choice: choiceFor(dynPick, tD, dMax),
     evidence: `Rule: lowest render()+finish CPU + per-frame update ms on tuning seeds with ${dMax} props moving. ${modes.map((m) => `${m} ${tuneCost(m, dMax).toFixed(3)} ms (update ${stat(m, dMax, 'updateMsMean', TUNING).mean.toFixed(3)} ms)`).join('; ')}. Paired difference vs ${tD.other}: ${f(tD.dd, 3)} ms. Held-out picks ${heldDyn}${heldDyn === dynPick ? ' (agrees)' : ''}.`,
   });
 }
@@ -304,7 +311,7 @@ if (sceneRaw) {
   const fits = (x) => x.n > 0 && x.hi < budget;
   summary.decisions.push({
     title: 'Shipped scene budget',
-    choice: fits(tuneP95) ? `ships within the ${budget.toFixed(1)} ms budget (static scenery merged, repeats instanced)` : `over the ${budget.toFixed(1)} ms budget at p95: needs more batching`,
+    choice: fits(tuneP95) ? `ships within the ${budget.toFixed(1)} ms budget (unique static scenery merged per material, repeated props instanced)` : `over the ${budget.toFixed(1)} ms budget at p95: needs more batching`,
     evidence: `Rule: the upper 95% CI of per-seed p95 frame work must stay under ${budget.toFixed(1)} ms on the tuning seeds. Tuning p95 ${f(tuneP95, 2)} ms, held-out p95 ${f(heldP95, 2)} ms${heldP95.n === 0 ? ' (no held-out seeds in this run)' : fits(heldP95) === fits(tuneP95) ? ' (held-out agrees)' : ' (held-out disagrees)'}; ${f(st('drawCallsMean'), 0)} draw calls per frame with ${f(st('staticMeshesBefore'), 0)} static meshes merged into ${f(st('staticMeshesAfter'), 0)}. Measured on a desktop GPU, so the draw-call count is the part that transfers to a standalone headset.`,
   });
   summary.headline.push({
