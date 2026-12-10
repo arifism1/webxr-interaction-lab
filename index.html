@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>webxr-interaction-lab</title>
+    <link rel="stylesheet" href="./src/app/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="crosshair"></div>
+    <div id="hud"></div>
+    <div id="start">
+      <div class="card">
+        <h1>webxr-interaction-lab</h1>
+        <p class="dim">Grab, throw, teleport. Benchmarked throw estimators and render budgets.</p>
+        <p><b>Click to play</b> (desktop) or use <b>Enter VR</b> (headset or Immersive Web Emulator).</p>
+        <table>
+          <tr><td>Mouse</td><td>look</td></tr>
+          <tr><td>WASD</td><td>move (smooth mode)</td></tr>
+          <tr><td>Hold left mouse</td><td>grab prop under crosshair, flick and release to throw</td></tr>
+          <tr><td>Hold right mouse</td><td>aim teleport arc, release to jump (teleport mode)</td></tr>
+          <tr><td>T / V</td><td>teleport or smooth locomotion / vignette on-off</td></tr>
+          <tr><td>E</td><td>cycle throw estimator</td></tr>
+          <tr><td>F</td><td>fire a scripted benchmark throw (true vs estimated flight)</td></tr>
+          <tr><td>R</td><td>reset props and score</td></tr>
+        </table>
+        <p class="dim">VR: trigger or grip grabs (near or by ray). Left stick moves or aims teleport, right stick turns, A/X toggles locomotion, B/Y cycles estimator.</p>
+      </div>
+    </div>
+    <script type="module" src="./src/app/main.ts"></script>
+  </body>
+</html>
