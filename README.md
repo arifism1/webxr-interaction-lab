@@ -326,5 +326,3 @@ npm run dev                              # play locally; ?attract=1 self-playing
 - **Gamepad throws bypass the estimator.** A pad has no hand motion, so it throws along the crosshair with a charged speed.
 - **Desktop and touch throws:** a mouse flick or swipe drives a virtual hand that feeds the same quad-3 estimator. They get a fixed gain, and the horizontal heading is pulled toward the crosshair (aim assist). VR throws use the raw estimate with no assist.
 - **Three seeds per split.** Bootstrap CIs over three per-seed values are coarse. Within-seed sample sizes are larger (500 throws, 50 routes, 300 or 600 frames).
-
-Built with Claude Code assistance.
