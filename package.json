@@ -15,7 +15,8 @@
     "bench:loco": "node bench/locomotion.ts --seeds 1,2,3,101,102,103 --out results/raw",
     "bench:perf": "node bench/perf.mjs --seeds 1,2,3,101,102,103 --frames 300 --out results/raw",
     "bench:quick": "node bench/throw.ts --seeds 1 --throws 60 --out results/raw --quick && node bench/locomotion.ts --seeds 1 --out results/raw --quick",
-    "summarize": "node tools/summarize.mjs"
+    "summarize": "node tools/summarize.mjs",
+    "bench:scene": "node bench/scene.mjs --seeds 1,2,3,101,102,103 --frames 600 --out results/raw"
   },
   "engines": {
     "node": ">=22.18"

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { Round, DEFAULT_ROUND, insertBest, type RoundEvent } from '../src/sim/gallery/rules.ts';
-import { STATIONS, BELL, pyramid, railPosition, discHit, canDown, stationNearest } from '../src/sim/gallery/stations.ts';
+import { Round, DEFAULT_ROUND, insertBest, HitTally, tallyLabel, Tutorial, type RoundEvent } from '../src/sim/gallery/rules.ts';
+import { STATIONS, BELL, pyramid, railPosition, discHit, canDown, stationNearest, bottlePositions } from '../src/sim/gallery/stations.ts';
 
 const run = (r: Round, seconds: number, dt = 1 / 72) => {
   const ev: RoundEvent[] = [];
@@ -88,7 +88,7 @@ describe('stations', () => {
   });
 
   it('moves rail targets within their amplitude', () => {
-    for (const rail of STATIONS[1].rails!) {
+    for (const rail of STATIONS[2].rails!) {
       for (let t = 0; t < 10; t += 0.37) {
         const p = railPosition(rail, t);
         expect(Math.abs(p.x - rail.center.x)).toBeLessThanOrEqual(rail.amplitude + 1e-9);
@@ -115,8 +115,41 @@ describe('stations', () => {
   });
 
   it('finds the nearest station and keeps the bell in front of both', () => {
-    expect(stationNearest(-2, 1).id).toBe('cans');
+    expect(stationNearest(-3, 1).id).toBe('cans');
+    expect(stationNearest(0.2, 1).id).toBe('bottles');
     expect(stationNearest(3, 0).id).toBe('ducks');
     for (const s of STATIONS) expect(BELL.z).toBeLessThan(s.pad.z - 5);
+  });
+});
+
+describe('bottles, tallies and tutorial', () => {
+  it('places bottles on two tiers without overlap', () => {
+    const r = STATIONS[1].bottles!;
+    const b = bottlePositions(r);
+    expect(b).toHaveLength(r.lowerCount + r.upperCount);
+    for (let i = 1; i < r.lowerCount; i++) expect(b[i].x - b[i - 1].x).toBeGreaterThan(2 * r.radius);
+  });
+
+  it('combines the hits of one throw into a single tally after the window', () => {
+    const r = new Round();
+    r.start();
+    run(r, DEFAULT_ROUND.countdown + 0.01);
+    const tally = new HitTally(0.35);
+    const id = r.registerThrow();
+    for (let i = 0; i < 3; i++) tally.add(id, r.hit('can', id)!, { x: i, y: 1, z: 0 }, 0.1 * i);
+    expect(tally.flush(0.3)).toHaveLength(0);
+    const [t] = tally.flush(0.6);
+    expect(t.points).toBe(300);
+    expect(t.counts.can).toBe(3);
+    expect(t.at.x).toBeCloseTo(1, 9);
+    expect(tallyLabel(t)).toBe('3 CANS');
+    expect(tally.flush(10)).toHaveLength(0);
+  });
+
+  it('runs the tutorial steps in order only', () => {
+    const tut = new Tutorial();
+    expect(tut.advance('throw')).toBe(false);
+    for (const s of ['grab', 'throw', 'hit', 'move'] as const) expect(tut.advance(s)).toBe(true);
+    expect(tut.done).toBe(true);
   });
 });

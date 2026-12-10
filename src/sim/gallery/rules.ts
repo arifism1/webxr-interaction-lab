@@ -1,7 +1,7 @@
 // Round rules for the throwing gallery: timer, scoring, combo multiplier, accuracy and stars.
 // Engine-free and deterministic: the app feeds it throws and hits, it returns points and events.
 
-export type HitKind = 'can' | 'target' | 'bullseye' | 'bell' | 'clear';
+export type HitKind = 'can' | 'bottle' | 'target' | 'bullseye' | 'bell' | 'clear';
 
 export interface RoundConfig {
   duration: number; // s
@@ -22,8 +22,8 @@ export const DEFAULT_ROUND: RoundConfig = {
   comboStep: 2,
   maxMultiplier: 5,
   missTimeout: 2.5,
-  points: { can: 100, target: 150, bullseye: 300, bell: 500, clear: 400 },
-  stars: [1500, 4000, 7000],
+  points: { can: 100, bottle: 150, target: 150, bullseye: 300, bell: 500, clear: 400 },
+  stars: [2000, 5000, 9000],
 };
 
 export type RoundPhase = 'idle' | 'countdown' | 'playing' | 'ended';
@@ -70,7 +70,7 @@ export class Round {
   bestCombo = 0;
   throws = 0;
   scoringThrows = 0;
-  readonly hits: Record<HitKind, number> = { can: 0, target: 0, bullseye: 0, bell: 0, clear: 0 };
+  readonly hits: Record<HitKind, number> = { can: 0, bottle: 0, target: 0, bullseye: 0, bell: 0, clear: 0 };
   private pending: PendingThrow[] = [];
   private nextId = 1;
   private lastWarning = Infinity;
@@ -180,4 +180,71 @@ export function insertBest<T extends { score: number }>(list: readonly T[], entr
   out.splice(rank, 0, entry);
   const kept = out.slice(0, n);
   return { list: kept, rank: rank < n ? rank : -1 };
+}
+
+/** One combined pop-up for everything a single throw knocked over. */
+export interface Tally {
+  key: number;
+  points: number;
+  multiplier: number;
+  counts: Partial<Record<HitKind, number>>;
+  at: { x: number; y: number; z: number };
+}
+
+/**
+ * Groups hits by throw so the player sees one "+900 x2 · 9 cans" instead of nine "+100"s.
+ * A tally closes `window` seconds after its latest hit.
+ */
+export class HitTally {
+  private open = new Map<number, { t: number; points: number; multiplier: number; counts: Partial<Record<HitKind, number>>; sx: number; sy: number; sz: number; n: number }>();
+  private anon = -1;
+  readonly window: number;
+  constructor(window = 0.35) {
+    this.window = window;
+  }
+
+  add(throwId: number | null, hit: HitResult, at: { x: number; y: number; z: number }, t: number): void {
+    const key = throwId ?? this.anon--;
+    const e = this.open.get(key) ?? { t, points: 0, multiplier: 1, counts: {}, sx: 0, sy: 0, sz: 0, n: 0 };
+    e.t = t;
+    e.points += hit.points;
+    e.multiplier = Math.max(e.multiplier, hit.multiplier);
+    e.counts[hit.kind] = (e.counts[hit.kind] ?? 0) + 1;
+    e.sx += at.x; e.sy += at.y; e.sz += at.z; e.n++;
+    this.open.set(key, e);
+  }
+
+  /** Tallies whose last hit is older than the window. */
+  flush(t: number, force = false): Tally[] {
+    const out: Tally[] = [];
+    for (const [key, e] of this.open) {
+      if (!force && t - e.t < this.window) continue;
+      out.push({ key, points: e.points, multiplier: e.multiplier, counts: e.counts, at: { x: e.sx / e.n, y: e.sy / e.n, z: e.sz / e.n } });
+      this.open.delete(key);
+    }
+    return out;
+  }
+}
+
+/** Sub-line for a tally pop-up, e.g. "x2 COMBO · 9 CANS". */
+export function tallyLabel(t: Tally): string {
+  const names: [HitKind, string, string][] = [['can', 'CAN', 'CANS'], ['bottle', 'BOTTLE', 'BOTTLES'], ['bullseye', 'BULLSEYE', 'BULLSEYES'], ['target', 'DUCK', 'DUCKS'], ['bell', 'BELL', 'BELLS'], ['clear', 'CLEAR', 'CLEARS']];
+  const parts = names.filter(([k]) => t.counts[k]).map(([k, one, many]) => `${t.counts[k]! > 1 ? `${t.counts[k]} ` : ''}${t.counts[k] === 1 ? one : many}`);
+  return [t.multiplier > 1 ? `x${t.multiplier} COMBO` : '', ...parts].filter(Boolean).join(' · ');
+}
+
+export type TutorialStep = 'grab' | 'throw' | 'hit' | 'move' | 'done';
+const STEPS: TutorialStep[] = ['grab', 'throw', 'hit', 'move', 'done'];
+
+/** Linear tutorial: each step completes on its matching event; returns true when it advanced. */
+export class Tutorial {
+  step: TutorialStep = 'grab';
+  advance(event: Exclude<TutorialStep, 'done'>): boolean {
+    if (this.step !== event) return false;
+    this.step = STEPS[STEPS.indexOf(this.step) + 1];
+    return true;
+  }
+  get done(): boolean {
+    return this.step === 'done';
+  }
 }

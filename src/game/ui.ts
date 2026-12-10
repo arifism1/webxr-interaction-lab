@@ -16,6 +16,7 @@ const html = `
 </div>
 <div id="title" class="screen">
   <div class="center">
+    <div class="logo-backdrop"></div>
     <div class="logo"><span class="a">KNOCKDOWN</span><span class="b">ALLEY</span></div>
     <div class="tag">a neon arcade throwing gallery · VR first, desktop ready</div>
   </div>
@@ -23,9 +24,11 @@ const html = `
     <button class="btn big" id="b-play">Click to play</button>
     <div class="row">
       <button class="btn vr" id="b-vr">Enter VR</button>
+      <button class="btn" id="b-tut">Tutorial</button>
       <button class="btn" id="b-how">How to play</button>
       <button class="btn" id="b-set">Settings</button>
       <button class="btn" id="b-best">Best scores</button>
+      <button class="btn" id="b-cred">Credits</button>
     </div>
     <div class="hint" id="t-hint"></div>
   </div>
@@ -41,15 +44,21 @@ const html = `
   <div class="prompt" id="h-prompt"></div>
   <div class="station" id="h-station"></div>
   <div class="big-center" id="h-big"></div>
+  <div class="touchbar">
+    <button class="btn" id="t-prev">◀</button>
+    <button class="btn" id="t-pause">❚❚</button>
+    <button class="btn" id="t-next">▶</button>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 <div id="eng"></div>
 <div class="modal" id="m-how"><div class="card">
   <h2>How to play</h2>
-  <p>60 seconds. Knock every can off the shelf, flip the ducks (centre hits score double) and ring the far bell for a bonus. Consecutive scoring throws build your multiplier up to x5; a miss resets it.</p>
+  <p>60 seconds, three stations. Knock every can off the shelf, smash the bottles, flip the ducks (centre hits score double) and ring the far bell for a bonus. Clearing a whole station pays extra. Consecutive scoring throws build your multiplier up to x5; a miss resets it.</p>
   <div class="grid2">
     <span class="key">Desktop</span><span>Look with the mouse. <b>Hold left mouse</b> to pick up a ball, <b>flick the mouse up</b> and release to throw. Flick faster to throw harder.</span>
-    <span class="key">1 / 2 · Q / E</span><span>Jump between stations (Cans, Ducks)</span>
+    <span class="key">1 2 3 · Q / E</span><span>Jump between stations (Cans, Bottles, Ducks)</span>
+    <span class="key">Touch</span><span>Drag to look. Touch the lower screen to take a ball, swipe up and lift to throw. ◀ ▶ switch stations.</span>
     <span class="key">Esc · P</span><span>Pause · <span class="key">M</span> mute · <span class="key">F1</span> or <span class="key">\`</span> engineering overlay</span>
     <span class="key">VR</span><span>Grip or trigger to grab a ball from the tray (or point at it), swing and let go to throw. Left stick: teleport. Right stick: snap turn.</span>
   </div>
@@ -68,6 +77,18 @@ const html = `
     <label>Engineering overlay</label><input type="checkbox" data-k="overlay" />
   </div>
   <div class="actions"><button class="btn" data-close>Done</button></div>
+</div></div>
+<div class="modal" id="m-cred"><div class="card">
+  <h2>Credits</h2>
+  <p><b>Knockdown Alley</b>: design, code, art and audio are original to this project. Every model and texture is procedural (three.js geometry and canvas drawing); every sound and the music loop are synthesized live with the Web Audio API. No third-party art, fonts or samples are used.</p>
+  <div class="grid2">
+    <span class="key">three.js</span><span>rendering and WebXR (MIT licence)</span>
+    <span class="key">cannon-es</span><span>physics (MIT licence)</span>
+    <span class="key">Vite</span><span>build (MIT licence)</span>
+    <span class="key">Fonts</span><span>system font stacks</span>
+  </div>
+  <p class="hint">Throw velocity uses the quad-3 estimator and locomotion uses the comfort defaults chosen by this repo's seeded benchmarks.</p>
+  <div class="actions"><button class="btn" data-close>Close</button></div>
 </div></div>
 <div class="modal" id="m-best"><div class="card">
   <h2>Best scores</h2>
@@ -94,7 +115,7 @@ const html = `
     <div><b id="r-acc">0%</b><span>accuracy</span></div>
     <div><b id="r-combo">0</b><span>best combo</span></div>
     <div><b id="r-throws">0</b><span>throws</span></div>
-    <div><b id="r-cans">0</b><span>cans</span></div>
+    <div><b id="r-cans">0</b><span>cans · bottles</span></div>
     <div><b id="r-ducks">0</b><span>ducks (centre)</span></div>
     <div><b id="r-bell">0</b><span>bells</span></div>
   </div>
@@ -121,7 +142,7 @@ export class UI {
     $('ld-status').textContent = status;
   }
 
-  modal(id: 'm-how' | 'm-set' | 'm-best' | 'm-pause' | 'm-res', on = true): void {
+  modal(id: 'm-how' | 'm-set' | 'm-best' | 'm-pause' | 'm-res' | 'm-cred', on = true): void {
     $(id).classList.toggle('on', on);
   }
 
@@ -217,7 +238,7 @@ export class UI {
     $('r-acc').textContent = `${Math.round(r.accuracy * 100)}%`;
     $('r-combo').textContent = String(r.bestCombo);
     $('r-throws').textContent = String(r.throws);
-    $('r-cans').textContent = String(r.hits.can);
+    $('r-cans').textContent = `${r.hits.can} · ${r.hits.bottle}`;
     $('r-ducks').textContent = `${r.hits.target + r.hits.bullseye} (${r.hits.bullseye})`;
     $('r-bell').textContent = String(r.hits.bell);
     $('r-new').hidden = !newBest;

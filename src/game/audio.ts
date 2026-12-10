@@ -1,7 +1,7 @@
 // All audio is synthesized at runtime with WebAudio (original, no samples): SFX voices,
 // spatialised with HRTF panners at the hit position, and a small synthwave music loop.
 
-export type Sfx = 'throw' | 'grab' | 'can' | 'target' | 'bullseye' | 'bell' | 'clear' | 'combo' | 'miss' | 'bounce' | 'count' | 'go' | 'click' | 'end' | 'star' | 'teleport' | 'warn';
+export type Sfx = 'throw' | 'grab' | 'can' | 'dent' | 'bottle' | 'target' | 'bullseye' | 'bell' | 'clear' | 'combo' | 'miss' | 'bounce' | 'count' | 'go' | 'click' | 'end' | 'star' | 'teleport' | 'warn';
 
 interface Pos { x: number; y: number; z: number }
 
@@ -9,6 +9,7 @@ export class AudioEngine {
   ctx: AudioContext | null = null;
   private master!: GainNode;
   private sfxBus!: GainNode;
+  private verbSend!: GainNode;
   private musicBus!: GainNode;
   private noise!: AudioBuffer;
   private vol = { master: 0.8, music: 0.5, sfx: 0.9 };
@@ -32,6 +33,18 @@ export class AudioEngine {
       this.musicBus = ctx.createGain();
       this.sfxBus.connect(this.master);
       this.musicBus.connect(this.master);
+      // Room reverb: a short synthesized impulse response on a send from the SFX bus.
+      const ir = ctx.createBuffer(2, Math.floor(ctx.sampleRate * 1.6), ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        let seed = 12345 + ch * 777;
+        for (let i = 0; i < d.length; i++) { seed = (seed * 16807) % 2147483647; d[i] = ((seed / 2147483647) * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+      }
+      const conv = ctx.createConvolver();
+      conv.buffer = ir;
+      this.verbSend = ctx.createGain();
+      this.verbSend.gain.value = 0.22;
+      this.sfxBus.connect(this.verbSend).connect(conv).connect(this.master);
       this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = this.noise.getChannelData(0);
       let s = 1;
@@ -128,10 +141,26 @@ export class AudioEngine {
     switch (name) {
       case 'throw': this.hiss(d, t, 0.22, 0.25 * k, 'bandpass', 600, 2400, 0.8); break;
       case 'grab': this.tone(d, 'sine', 320, t, 0.08, 0.2, 520); break;
-      case 'can':
-        for (const [f, g] of [[523, 0.16], [1307, 0.1], [2093, 0.07], [3150, 0.04]] as const) this.tone(d, 'triangle', f * pitch * (0.96 + Math.random() * 0.08), t, 0.22 + Math.random() * 0.12, g * k);
-        this.hiss(d, t, 0.05, 0.25 * k, 'highpass', 3000);
+      case 'can': {
+        // Thin aluminium: click transient, a few detuned inharmonic partials, short ring.
+        const p = pitch * (0.9 + Math.random() * 0.2);
+        this.hiss(d, t, 0.025, 0.35 * k, 'highpass', 4000);
+        for (const [f, g, dur] of [[480, 0.14, 0.16], [1210, 0.09, 0.22], [1975, 0.06, 0.3], [3330, 0.035, 0.18]] as const) this.tone(d, 'triangle', f * p * (0.97 + Math.random() * 0.06), t, dur + Math.random() * 0.1, g * k);
         break;
+      }
+      case 'dent':
+        // The ball crumpling a can: low thunk plus a crunchy band of noise.
+        this.tone(d, 'sine', 160 * pitch, t, 0.12, 0.3 * k, 70);
+        this.hiss(d, t, 0.09, 0.3 * k, 'bandpass', 1800, 700, 1.4);
+        this.tone(d, 'square', 900 * pitch, t, 0.05, 0.05 * k, 500);
+        break;
+      case 'bottle': {
+        // Glass: sharp crack, bright noise shower and a few random high tinkles.
+        this.hiss(d, t, 0.04, 0.5 * k, 'highpass', 2500);
+        this.hiss(d, t + 0.01, 0.45, 0.22 * k, 'bandpass', 6000, 3000, 2);
+        for (let i = 0; i < 7; i++) this.tone(d, 'sine', 2400 + Math.random() * 4200, t + 0.02 + Math.random() * 0.25, 0.08 + Math.random() * 0.12, 0.05 * k);
+        break;
+      }
       case 'target':
         this.hiss(d, t, 0.06, 0.35 * k, 'lowpass', 900);
         this.tone(d, 'sine', 880, t + 0.01, 0.35, 0.18);

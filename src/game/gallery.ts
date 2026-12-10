@@ -4,9 +4,9 @@
 
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
-import { STATIONS, BELL, BALL_RADIUS, BALLS_PER_TRAY, BULLSEYE_FRACTION, pyramid, railPosition, discHit, canDown, type P3 } from '../sim/gallery/stations.ts';
+import { STATIONS, BELL, BALL_RADIUS, BALLS_PER_TRAY, BULLSEYE_FRACTION, pyramid, railPosition, discHit, canDown, bottlePositions, type P3 } from '../sim/gallery/stations.ts';
 import type { Prop } from '../app/room.ts';
-import { canvasTex, NEON } from './world.ts';
+import { canvasTex, NEON, addRim, contactShadow } from './world.ts';
 
 export interface Ball extends Prop {
   station: number;
@@ -19,12 +19,16 @@ export interface Ball extends Prop {
 }
 
 export interface GalleryEvents {
-  hit(kind: 'can' | 'target' | 'bullseye' | 'bell', at: THREE.Vector3, throwId: number | null): void;
-  clear(at: THREE.Vector3): void;
+  hit(kind: 'can' | 'bottle' | 'target' | 'bullseye' | 'bell', at: THREE.Vector3, throwId: number | null): void;
+  clear(at: THREE.Vector3, what: 'cans' | 'bottles'): void;
   impact(kind: 'can' | 'bounce', at: THREE.Vector3, speed: number): void;
 }
 
-interface Duck { group: THREE.Group; face: THREE.Mesh; rail: (typeof STATIONS)[number]['rails'] extends (infer R)[] | undefined ? R : never; down: number; flip: number; center: THREE.Vector3 }
+type RailT = NonNullable<(typeof STATIONS)[number]['rails']>[number];
+interface Duck { group: THREE.Group; face: THREE.Object3D; rail: RailT; down: number; flip: number; center: THREE.Vector3 }
+const CANS = STATIONS.find((s) => s.cans)!.cans!;
+const BOTTLES = STATIONS.find((s) => s.bottles)!.bottles!;
+const RAILS = STATIONS.find((s) => s.rails)!.rails!;
 
 const v = new THREE.Vector3();
 
@@ -37,6 +41,14 @@ export class Gallery {
   private clearTimer = -1;
   private rebuildTimer = -1;
   private readonly ducks: Duck[] = [];
+  private readonly bottleHomes: P3[];
+  private readonly bottleMesh: THREE.InstancedMesh;
+  private readonly bottleBodies: CANNON.Body[] = [];
+  private readonly bottleBroken: boolean[] = [];
+  private readonly pendingShatter = new Set<number>();
+  private ballBodies = new Set<CANNON.Body>();
+  private bottleClear = -1;
+  private bottleRebuild = -1;
   private bellCooldown = 0;
   private bellSwing = 0;
   private bellVel = 0;
@@ -79,7 +91,7 @@ export class Gallery {
     });
 
     // ---------- cans ----------
-    const stack = STATIONS[0].cans!;
+    const stack = CANS;
     this.canHomes = pyramid(stack);
     const label = canvasTex(256, 128, (g) => {
       g.fillStyle = '#c0c4cc'; g.fillRect(0, 0, 256, 128);
@@ -92,7 +104,7 @@ export class Gallery {
     });
     this.canMesh = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(stack.canRadius, stack.canRadius, stack.canHeight, 20),
-      new THREE.MeshStandardMaterial({ map: label, metalness: 0.55, roughness: 0.3 }),
+      addRim(new THREE.MeshStandardMaterial({ map: label, metalness: 0.55, roughness: 0.3 }), '#ffd6f0', 0.7),
       this.canHomes.length,
     );
     this.canMesh.castShadow = shadows;
@@ -113,7 +125,44 @@ export class Gallery {
       this.canIsDown.push(false);
     });
     scene.add(this.canMesh);
+    const cs = contactShadow(stack.shelfWidth * 0.8, 0.3, 0.5);
+    cs.position.set(stack.shelf.x, stack.shelf.y + 0.002, stack.shelf.z);
+    scene.add(cs);
     this.rebuildCans();
+
+    // ---------- bottles ----------
+    this.bottleHomes = bottlePositions(BOTTLES);
+    const prof: THREE.Vector2[] = [];
+    const R = BOTTLES.radius, Hb = BOTTLES.height;
+    for (const [r, y] of [[0, 0], [R, 0], [R, 0.55], [R * 0.95, 0.62], [R * 0.4, 0.78], [R * 0.32, 0.95], [R * 0.36, 1], [0, 1]] as const) prof.push(new THREE.Vector2(r, y * Hb - Hb / 2));
+    this.bottleMesh = new THREE.InstancedMesh(
+      new THREE.LatheGeometry(prof, 18),
+      addRim(new THREE.MeshStandardMaterial({ roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.78, envMapIntensity: 2 }), '#c8fff0', 1.1, 2),
+      this.bottleHomes.length,
+    );
+    const glass = ['#2bb673', '#c97a1c', '#2f8fd8', '#2bb673', '#9be15d'].map((c) => new THREE.Color(c));
+    this.bottleHomes.forEach((_, i) => {
+      this.bottleMesh.setColorAt(i, glass[i % glass.length]);
+      const body = new CANNON.Body({ mass: 0.25, shape: new CANNON.Cylinder(R, R, Hb, 10), allowSleep: true, sleepSpeedLimit: 0.08, sleepTimeLimit: 0.4 });
+      body.addEventListener('collide', (e: { body: CANNON.Body; contact: CANNON.ContactEquation }) => {
+        if (this.bottleBroken[i]) return;
+        const sp = Math.abs(e.contact.getImpactVelocityAlongNormal());
+        if (this.ballBodies.has(e.body) ? sp > 0.5 : sp > 2.2) this.pendingShatter.add(i);
+      });
+      world.addBody(body);
+      this.bottleBodies.push(body);
+      this.bottleBroken.push(false);
+    });
+    this.bottleMesh.castShadow = shadows;
+    this.bottleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(this.bottleMesh);
+    for (const c of [BOTTLES.lower, BOTTLES.upper]) {
+      const sh = contactShadow(1.1, 0.22, 0.45);
+      sh.position.set(c.x, c.y + 0.002, c.z);
+      scene.add(sh);
+    }
+    this.rebuildBottles();
+    this.ballBodies = new Set(this.balls.map((b) => b.body));
 
     // ---------- ducks ----------
     const duckTex = canvasTex(256, 256, (g) => {
@@ -125,7 +174,7 @@ export class Gallery {
       g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(62, -70, 8, 0, Math.PI * 2); g.fill();
       for (const [r, c] of [[62, '#ffffff'], [46, '#e0263f'], [30, '#ffffff'], [15, '#e0263f']] as const) { g.fillStyle = c; g.beginPath(); g.arc(-8, 22, r, 0, Math.PI * 2); g.fill(); }
     });
-    for (const rail of STATIONS[1].rails!) {
+    for (const rail of RAILS) {
       const group = new THREE.Group();
       // Texture ring (outer radius 62 px of 256, centre at px (120, 162)) is scaled to the rail's
       // hit radius and centred on the group origin; the pivot sits at the duck's base for the flip.
@@ -141,7 +190,7 @@ export class Gallery {
       pivot.add(stick);
       group.add(pivot);
       scene.add(group);
-      this.ducks.push({ group, face: pivot as unknown as THREE.Mesh, rail, down: 0, flip: 0, center: new THREE.Vector3() });
+      this.ducks.push({ group, face: pivot, rail, down: 0, flip: 0, center: new THREE.Vector3() });
     }
   }
 
@@ -157,7 +206,7 @@ export class Gallery {
   rebuildCans(): void {
     this.canHomes.forEach((h, i) => {
       const b = this.canBodies[i];
-      b.position.set(h.x, h.y + STATIONS[0].cans!.canHeight / 2 + 0.002, h.z);
+      b.position.set(h.x, h.y + CANS.canHeight / 2 + 0.002, h.z);
       b.quaternion.set(0, 0, 0, 1);
       b.velocity.setZero();
       b.angularVelocity.setZero();
@@ -165,6 +214,26 @@ export class Gallery {
       this.canIsDown[i] = false;
     });
     this.clearTimer = this.rebuildTimer = -1;
+  }
+
+  rebuildBottles(): void {
+    this.bottleHomes.forEach((h, i) => {
+      const b = this.bottleBodies[i];
+      b.collisionResponse = true;
+      b.type = CANNON.Body.DYNAMIC;
+      b.position.set(h.x, h.y + BOTTLES.height / 2 + 0.002, h.z);
+      b.quaternion.set(0, 0, 0, 1);
+      b.velocity.setZero();
+      b.angularVelocity.setZero();
+      b.sleep();
+      this.bottleBroken[i] = false;
+    });
+    this.pendingShatter.clear();
+    this.bottleClear = this.bottleRebuild = -1;
+  }
+
+  get bottlesStanding(): number {
+    return this.bottleBroken.filter((b) => !b).length;
   }
 
   /** Return every ball to its tray (round start). */
@@ -195,7 +264,7 @@ export class Gallery {
 
   /** Any tray ball of a station (desktop auto-grab). */
   trayBall(station: number): Ball | null {
-    return this.balls.find((b) => b.station === station && b.state === 'tray' && b.pop >= 1) ?? null;
+    return this.balls.find((b) => b.station === station && b.state === 'tray') ?? null;
   }
 
   get cansStanding(): number {
@@ -223,7 +292,7 @@ export class Gallery {
       b.prev.set(p.x, p.y, p.z);
     }
     // Cans.
-    const stack = STATIONS[0].cans!;
+    const stack = CANS;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s1 = new THREE.Vector3(1, 1, 1);
     this.canBodies.forEach((b, i) => {
       const bp = b.position, bq = b.quaternion;
@@ -242,11 +311,40 @@ export class Gallery {
     if (this.clearTimer < 0 && this.rebuildTimer < 0 && this.canIsDown.every((d) => d)) this.clearTimer = 0.6;
     if (this.clearTimer >= 0) {
       this.clearTimer -= dt;
-      if (this.clearTimer < 0) { this.ev.clear(new THREE.Vector3(stack.shelf.x, stack.shelf.y + 0.5, stack.shelf.z)); this.rebuildTimer = 1.4; }
+      if (this.clearTimer < 0) { this.ev.clear(new THREE.Vector3(stack.shelf.x, stack.shelf.y + 0.5, stack.shelf.z), 'cans'); this.rebuildTimer = 1.4; }
     }
     if (this.rebuildTimer >= 0) {
       this.rebuildTimer -= dt;
       if (this.rebuildTimer < 0) this.rebuildCans();
+    }
+    // Bottles: shatter on a ball hit, a hard landing or a fall.
+    for (let i = 0; i < this.bottleBodies.length; i++) {
+      const b = this.bottleBodies[i];
+      if (this.bottleBroken[i]) { this.bottleMesh.setMatrixAt(i, m.makeScale(0, 0, 0)); continue; }
+      if (b.position.y < this.bottleHomes[i].y - 0.25) this.pendingShatter.add(i);
+      if (this.pendingShatter.has(i)) {
+        this.bottleBroken[i] = true;
+        const at = new THREE.Vector3(b.position.x, b.position.y, b.position.z);
+        b.collisionResponse = false;
+        b.type = CANNON.Body.STATIC;
+        b.position.set(0, -10 - i, 0);
+        this.ev.hit('bottle', at, this.attribution());
+        this.bottleMesh.setMatrixAt(i, m.makeScale(0, 0, 0));
+        continue;
+      }
+      q.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w);
+      this.bottleMesh.setMatrixAt(i, m.compose(v.set(b.position.x, b.position.y, b.position.z), q, s1));
+    }
+    this.pendingShatter.clear();
+    this.bottleMesh.instanceMatrix.needsUpdate = true;
+    if (this.bottleClear < 0 && this.bottleRebuild < 0 && this.bottleBroken.every((x) => x)) this.bottleClear = 0.5;
+    if (this.bottleClear >= 0) {
+      this.bottleClear -= dt;
+      if (this.bottleClear < 0) { this.ev.clear(new THREE.Vector3(BOTTLES.lower.x, BOTTLES.upper.y + 0.4, BOTTLES.lower.z), 'bottles'); this.bottleRebuild = 1.4; }
+    }
+    if (this.bottleRebuild >= 0) {
+      this.bottleRebuild -= dt;
+      if (this.bottleRebuild < 0) this.rebuildBottles();
     }
     // Ducks.
     for (const d of this.ducks) {

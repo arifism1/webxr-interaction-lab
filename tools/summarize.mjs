@@ -21,6 +21,7 @@ const load = (name) => {
 const throwRaw = load('throw');
 const locoRaw = load('locomotion');
 const perfRaw = load('perf');
+const sceneRaw = load('scene');
 mkdirSync(OUT, { recursive: true });
 
 const ci = (xs) => bootstrapCI(xs);
@@ -265,6 +266,43 @@ if (locoRaw) {
     title: 'Smooth-locomotion option',
     choice: sPickT,
     evidence: `Rule: lowest peak artificial turn rate, then least visible-flow seconds, among smooth variants (tuning seeds). ${modes.filter((m) => m !== 'teleport').map((m) => `${m} ${stat(m, 'visibleFlowSeconds', TUNING).mean.toFixed(1)} s visible flow, peak turn ${stat(m, 'peakAngularVelocity', TUNING).mean.toFixed(0)}°/s`).join('; ')}. Held-out picks ${sPickH}${sPickH === sPickT ? ' (agrees)' : ''}.`,
+  });
+}
+
+// ---------------------------------------------------------------- shipped scene
+if (sceneRaw) {
+  const rows = sceneRaw.rows;
+  const budget = sceneRaw.config.budgetMs;
+  const st = (key) => ci(rows.map((r) => r[key]));
+  addTable(
+    `Shipped scene (Knockdown Alley, scripted round, ${sceneRaw.config.frames} frames per seed), ${sceneRaw.renderer}`,
+    ['Metric', 'Mean [95% CI] over seeds'],
+    [
+      ['Draw calls per frame (mean)', f(st('drawCallsMean'), 1)],
+      ['Draw calls per frame (max)', f(st('drawCallsMax'), 0)],
+      ['Triangles per frame (mean)', f(st('trianglesMean'), 0)],
+      ['Work ms per frame (mean)', f(st('workMsMean'), 2)],
+      ['Work ms per frame (p95)', f(st('workMsP95'), 2)],
+      ['Work ms per frame (max)', f(st('workMsMax'), 2)],
+      ['render() + finish ms (mean)', f(st('renderMsMean'), 2)],
+      ['Static meshes before merge', f(st('staticMeshesBefore'), 0)],
+      ['Static meshes after merge', f(st('staticMeshesAfter'), 0)],
+    ],
+    `Work = game update + physics + render() + gl.finish() on the CPU timeline, at 1280x720 and DPR 1, headless Chromium with vsync off. Budget ${budget.toFixed(1)} ms (72 Hz).`,
+  );
+  const wm = st('workMsMean'), wp = st('workMsP95');
+  addChart('scene-work-vs-budget.svg', 'Shipped scene frame work vs 13.9 ms budget', barChart({
+    title: 'Knockdown Alley: per-frame work vs the 72 Hz budget',
+    subtitle: `Scripted round, ${rows.length} seeds, ${sceneRaw.renderer.replace(/^ANGLE \(|\)$/g, '')}; 95% CI`,
+    unit: 'ms',
+    bars: [{ label: 'work, mean', mean: wm.mean, lo: wm.lo, hi: wm.hi }, { label: 'work, p95', mean: wp.mean, lo: wp.lo, hi: wp.hi }],
+    limit: { value: budget, label: '13.9 ms (72 Hz)' },
+    digits: 2,
+  }));
+  summary.headline.push({
+    label: 'Shipped scene',
+    value: `${f(st('drawCallsMean'), 0)} draw calls, ${f(wm, 2)} ms work per frame`,
+    detail: `p95 ${f(wp, 2)} ms against the ${budget.toFixed(1)} ms budget; static meshes merged ${f(st('staticMeshesBefore'), 0)} → ${f(st('staticMeshesAfter'), 0)}`,
   });
 }
 

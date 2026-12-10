@@ -27,6 +27,17 @@ export interface Rail {
   radius: number; // target disc radius
 }
 
+export interface BottleRack {
+  /** Lower tier centre (top of the plank), upper tier centre. */
+  lower: P3;
+  upper: P3;
+  lowerCount: number;
+  upperCount: number;
+  spacing: number;
+  radius: number;
+  height: number;
+}
+
 export interface Station {
   id: string;
   name: string;
@@ -36,6 +47,7 @@ export interface Station {
   tray: P3;
   cans?: CanStack;
   rails?: Rail[];
+  bottles?: BottleRack;
 }
 
 export const BALL_RADIUS = 0.04;
@@ -45,25 +57,38 @@ export const STATIONS: readonly Station[] = [
   {
     id: 'cans',
     name: 'Can Pyramid',
-    pad: { x: -2.4, y: 0, z: 1.2 },
-    tray: { x: -1.95, y: 0.95, z: 0.85 },
-    cans: { shelf: { x: -2.4, y: 1.05, z: -2.6 }, shelfWidth: 1.4, rows: 4, canRadius: 0.06, canHeight: 0.24 },
+    pad: { x: -3.6, y: 0, z: 1.2 },
+    tray: { x: -3.15, y: 0.95, z: 0.62 },
+    cans: { shelf: { x: -3.6, y: 1.05, z: -1.7 }, shelfWidth: 1.2, rows: 4, canRadius: 0.06, canHeight: 0.24 },
+  },
+  {
+    id: 'bottles',
+    name: 'Bottle Smash',
+    pad: { x: 0, y: 0, z: 1.2 },
+    tray: { x: 0.45, y: 0.95, z: 0.62 },
+    bottles: { lower: { x: 0, y: 0.95, z: -1.8 }, upper: { x: 0, y: 1.4, z: -2.0 }, lowerCount: 5, upperCount: 4, spacing: 0.2, radius: 0.036, height: 0.3 },
   },
   {
     id: 'ducks',
-    name: 'Shooting Gallery',
-    pad: { x: 2.4, y: 0, z: 1.2 },
-    tray: { x: 2.85, y: 0.95, z: 0.85 },
+    name: 'Duck Gallery',
+    pad: { x: 3.6, y: 0, z: 1.2 },
+    tray: { x: 4.05, y: 0.95, z: 0.62 },
     rails: [
-      { center: { x: 2.4, y: 1.15, z: -3.2 }, amplitude: 1.1, omega: 1.1, phase: 0, radius: 0.16 },
-      { center: { x: 2.4, y: 1.75, z: -3.6 }, amplitude: 1.1, omega: -1.5, phase: 1.3, radius: 0.13 },
-      { center: { x: 2.4, y: 2.35, z: -4.0 }, amplitude: 1.0, omega: 2.0, phase: 2.1, radius: 0.11 },
+      { center: { x: 3.6, y: 1.15, z: -2.2 }, amplitude: 1.0, omega: 1.1, phase: 0, radius: 0.16 },
+      { center: { x: 3.6, y: 1.7, z: -2.6 }, amplitude: 1.0, omega: -1.5, phase: 1.3, radius: 0.13 },
+      { center: { x: 3.6, y: 2.25, z: -3.0 }, amplitude: 0.9, omega: 2.0, phase: 2.1, radius: 0.11 },
     ],
   },
 ];
 
-/** The far bonus bell, visible from both stations. */
-export const BELL: P3 & { radius: number } = { x: 0, y: 3.3, z: -7.2, radius: 0.22 };
+/** The far bonus bell, above the prize wall, visible from every pad. */
+export const BELL: P3 & { radius: number } = { x: 0, y: 3.5, z: -6.6, radius: 0.24 };
+
+/** Bottle bottoms: a lower and an upper tier, centred on their planks. */
+export function bottlePositions(r: BottleRack): P3[] {
+  const row = (c: P3, n: number) => Array.from({ length: n }, (_, i) => ({ x: c.x + (i - (n - 1) / 2) * r.spacing, y: c.y, z: c.z }));
+  return [...row(r.lower, r.lowerCount), ...row(r.upper, r.upperCount)];
+}
 
 /** Can positions (bottom centres) for a pyramid: `rows` on the bottom, one fewer each row up. */
 export function pyramid(stack: CanStack): P3[] {

@@ -90,3 +90,15 @@ table.best td:first-child, table.best th:first-child { text-align: left; }
 .vignette-css { position: absolute; inset: 0; pointer-events: none; }
 .mode-game #VRButton { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .btn.big, .logo .b, .stat.time.warn, .newbest { animation: none !important; } .card { animation: none; } }
+
+/* M2: title backdrop, touch bar, attract mode */
+#title .center { top: 9%; }
+.logo-backdrop { position: absolute; left: 50%; top: 50%; width: min(1100px, 110vw); height: 330px; transform: translate(-50%, -52%); background: radial-gradient(ellipse at center, rgba(12, 6, 23, 0.92) 0%, rgba(12, 6, 23, 0.7) 45%, rgba(12, 6, 23, 0) 74%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); mask-image: radial-gradient(ellipse at center, #000 40%, transparent 72%); -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 72%); z-index: -1; }
+#title .center { z-index: 0; }
+.touchbar { position: absolute; right: 16px; bottom: 16px; display: none; gap: 10px; pointer-events: auto; }
+.touch .touchbar { display: flex; }
+.touch .touchbar .btn { padding: 12px 18px; font-size: 20px; }
+.touch .cross { display: none; }
+.attract #title, .attract .prompt, .attract .station, .attract #eng, .attract .toast, .attract .touchbar { display: none !important; }
+.attract #m-res .actions { display: none; }
+#app canvas { touch-action: none; }
