@@ -32,7 +32,7 @@ export class Hud {
   }
 
   /** Call once per frame after rendering. */
-  tick(dtMs: number, s: HudState, info: { calls: number; triangles: number }): void {
+  tick(dtMs: number, s: HudState, info: { calls: number; triangles: number }, t: { physicsMs: number; renderMs: number }): void {
     this.frameMs.push(dtMs);
     if (this.frameMs.length > 120) this.frameMs.shift();
     this.acc += dtMs;
@@ -46,6 +46,7 @@ export class Hud {
     this.el.innerHTML = `
       <div class="row"><b>${this.fps.toFixed(0)}</b> fps <span class="dim">·</span> <b>${mean.toFixed(1)}</b> ms <span class="dim">(72 Hz budget 13.9)</span></div>
       <div class="sparkwrap"></div>
+      <div class="row">physics <b>${t.physicsMs.toFixed(2)}</b> ms <span class="dim">·</span> render() <b>${t.renderMs.toFixed(2)}</b> ms</div>
       <div class="row">draw calls <b>${info.calls}</b> <span class="dim">·</span> tris <b>${info.triangles.toLocaleString()}</b> <span class="dim">· ${xr}</span></div>
       <div class="row">estimator <b class="acc">${s.estimator}</b> <span class="dim">[E]</span></div>
       <div class="row">locomotion <b>${s.locomotion}</b> <span class="dim">[T/V]</span></div>

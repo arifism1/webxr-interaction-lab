@@ -5,7 +5,6 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
-import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { ESTIMATORS, estimatorByName } from '../sim/throwEstimators.ts';
 import { scriptedThrow, ARENA } from '../sim/controllerPath.ts';
 import { missDistance } from '../sim/ballistics.ts';
@@ -63,18 +62,46 @@ export function runLab(): void {
   };
   const toggleMode = () => { loco.mode = loco.mode === 'smooth' ? 'teleport' : 'smooth'; loco.hideArc(); };
   const onThrow = (rec: ThrowRecord | null) => {
-    if (!rec || rec.speed < 1) return;
-    state.throws++;
+    if (!rec) return;
     state.lastThrow = `${rec.speed.toFixed(1)} m/s (${rec.estimator})`;
+    if (rec.speed < 1) return; // a drop, not a throw
+    state.throws++;
     traces.follow(rec.prop);
   };
 
   // ---------- Desktop fallback: pointer lock, WASD, hold left mouse to grab, release to throw ----------
-  const controls = new PointerLockControls(camera, renderer.domElement);
+  // Mouse look with pointer lock; if the browser refuses the lock (sandboxed iframe, headless),
+  // fall back to free mouse look with a visible cursor so the lab stays playable.
   const startEl = document.getElementById('start')!;
-  startEl.addEventListener('click', () => controls.lock());
-  controls.addEventListener('lock', () => startEl.classList.add('hidden'));
-  controls.addEventListener('unlock', () => startEl.classList.remove('hidden'));
+  const look = new THREE.Euler(0, 0, 0, 'YXZ');
+  let looking = false;
+  let fallback = false;
+  const enterFallback = () => {
+    fallback = looking = true;
+    startEl.classList.add('hidden');
+    say('pointer lock unavailable: move the mouse to look, Esc for help', 6);
+  };
+  startEl.addEventListener('click', () => {
+    try {
+      const r = renderer.domElement.requestPointerLock() as unknown as Promise<void> | undefined;
+      if (r && typeof r.catch === 'function') r.catch(enterFallback);
+    } catch {
+      enterFallback();
+    }
+  });
+  document.addEventListener('pointerlockchange', () => {
+    looking = document.pointerLockElement === renderer.domElement || fallback;
+    startEl.classList.toggle('hidden', looking);
+  });
+  document.addEventListener('pointerlockerror', enterFallback);
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' && fallback) { fallback = looking = false; startEl.classList.remove('hidden'); } });
+  addEventListener('mousemove', (e) => {
+    if (!looking || renderer.xr.isPresenting) return;
+    look.setFromQuaternion(camera.quaternion);
+    look.y -= e.movementX * 0.002;
+    look.x = THREE.MathUtils.clamp(look.x - e.movementY * 0.002, -1.5, 1.5);
+    camera.quaternion.setFromEuler(look);
+  });
   const desktopHand = new Hand();
   let holdDist = 1;
   let aimingDesktop = false;
@@ -100,7 +127,7 @@ export function runLab(): void {
   addEventListener('keyup', (e) => keys.delete(e.code));
   renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('mousedown', (e) => {
-    if (!controls.isLocked) return;
+    if (!looking) return;
     if (e.button === 0 && !desktopHand.held) {
       raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
       const hit = raycaster.intersectObjects(grabbable(), false)[0];
@@ -247,6 +274,7 @@ export function runLab(): void {
   // ---------- Main loop ----------
   let prev = performance.now();
   let frame = 0;
+  const timing = { frameMs: 0, physicsMs: 0, renderMs: 0 };
   const handPoint = new THREE.Vector3();
   renderer.setAnimationLoop((time) => {
     const now = performance.now();
@@ -263,7 +291,7 @@ export function runLab(): void {
         xrHands[i].carry(handPoint);
       }
     } else {
-      if (controls.isLocked && loco.mode === 'smooth') {
+      if (looking && loco.mode === 'smooth') {
         const f = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
         const s = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
         if (f || s) {
@@ -281,7 +309,9 @@ export function runLab(): void {
       desktopHand.carry(handPoint);
     }
 
+    const tPhys = performance.now();
     world.step(1 / 120, dt, 8);
+    timing.physicsMs += 0.1 * (performance.now() - tPhys - timing.physicsMs);
     for (const p of props) {
       p.mesh.position.set(p.body.position.x, p.body.position.y, p.body.position.z);
       p.mesh.quaternion.set(p.body.quaternion.x, p.body.quaternion.y, p.body.quaternion.z, p.body.quaternion.w);
@@ -302,8 +332,11 @@ export function runLab(): void {
     if (messageT <= 0) state.message = '';
     state.locomotion = loco.mode === 'smooth' ? `smooth${loco.vignetteOn ? ' + vignette' : ''}` : 'teleport';
 
+    const tRender = performance.now();
     renderer.render(scene, camera);
-    hud.tick(dtMs, state, renderer.info.render);
+    timing.renderMs += 0.1 * (performance.now() - tRender - timing.renderMs);
+    timing.frameMs += 0.1 * (dtMs - timing.frameMs);
+    hud.tick(dtMs, state, renderer.info.render, timing);
     frame++;
   });
 
@@ -317,6 +350,7 @@ export function runLab(): void {
     get frame() { return frame; },
     get state() { return { ...state, vignette: loco.coverage, teleports: loco.teleports }; },
     get info() { return { ...renderer.info.render }; },
+    get timing() { return { ...timing }; },
     estimators: ESTIMATORS.map((e) => e.name),
     setEstimator(name: string) { estimator = estimatorByName(name); state.estimator = name; },
     scriptedThrow: fireScripted,

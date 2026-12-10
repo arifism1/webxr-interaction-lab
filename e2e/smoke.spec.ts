@@ -27,3 +27,26 @@ test('perf page produces a result', async ({ page }) => {
   expect(r.drawCallsMax).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
+
+test('desktop fallback: look at the table, grab a prop, flick to throw', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('./');
+  await page.waitForFunction(() => (window as any).__game?.frame > 5);
+  // Headless Chromium refuses pointer lock, which exercises the free-look fallback.
+  await page.mouse.click(640, 400);
+  for (let i = 1; i <= 20; i++) { await page.mouse.move(640 + 7 * i, 400 + 12.5 * i); await page.waitForTimeout(16); }
+  await page.waitForTimeout(200);
+  await page.mouse.down();
+  await page.waitForTimeout(200);
+  const held = await page.evaluate(() => (window as any).__game.state.lastThrow);
+  expect(held).toBe('-');
+  for (let i = 1; i <= 12; i++) { await page.mouse.move(790 - 10 * i, 650 - 40 * i); await page.waitForTimeout(40); }
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  // The release went through the estimator (speed depends on headless frame pacing).
+  const s = await page.evaluate(() => (window as any).__game.state);
+  expect(s.lastThrow).toMatch(/m\/s \(quad-3\)/);
+  expect(errors).toEqual([]);
+});
