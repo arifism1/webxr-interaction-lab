@@ -85,8 +85,8 @@ export class Popups {
     // Stack above any live pop-up nearby so consecutive throws do not print over each other.
     const pos = at.clone();
     for (let k = 0; k < 4; k++) {
-      if (!this.items.some((o) => o.age < o.life * 0.8 && o.sprite.position.distanceTo(pos) < 0.22)) break;
-      pos.y += 0.2;
+      if (!this.items.some((o) => o.age < o.life * 0.85 && Math.abs(o.sprite.position.x - pos.x) < 0.6 && Math.abs(o.sprite.position.y - pos.y) < 0.26)) break;
+      pos.y += 0.26;
     }
     this.spawn(pos, text, color, scale, sub);
     this.byKey.set(key, this.items[this.items.length - 1]);

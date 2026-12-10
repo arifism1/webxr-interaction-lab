@@ -132,3 +132,4 @@ table.best tr.me td { color: var(--yellow); }
 }
 #ui .toast { top: auto; bottom: 17%; }
 .logo-backdrop { height: 380px; }
+.touch .station { display: none; }
