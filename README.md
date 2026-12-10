@@ -68,7 +68,7 @@ In VR a panel menu works with the controller ray (classic, rush, tutorial, turn 
 ## Play
 
 - **Play now:** https://gamedev-portfolio-eight.vercel.app/play/webxr-interaction-lab/
-- **Game page:** https://gamedev-portfolio-eight.vercel.app/games/webxr-interaction-lab/
+- **Study page:** https://gamedev-portfolio-eight.vercel.app/studies/webxr-interaction-lab/
 
 It runs in desktop browsers, on phones and tablets, and on WebXR headsets (or in the Immersive Web Emulator). The v1 engineering lab is still at `?lab`, the render-budget page at `?bench=perf`, and the self-playing trailer mode at `?attract=1`.
 
