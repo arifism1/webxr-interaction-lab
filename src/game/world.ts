@@ -261,7 +261,7 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer, wo
     pads.push(pad);
     animated.push((t) => { (pad.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.35 * Math.sin(t * 3 + si); });
     // Neon spill on the glossy floor in front of the counter (fake reflection).
-    const spill = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.2), new THREE.MeshBasicMaterial({ map: canvasTex(64, 64, (g) => { const grd = g.createLinearGradient(0, 0, 0, 64); grd.addColorStop(0, 'rgba(255,255,255,0.55)'); grd.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = grd; g.fillRect(0, 0, 64, 64); }, false), color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    const spill = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.2), new THREE.MeshBasicMaterial({ map: canvasTex(128, 64, (g) => { const grd = g.createRadialGradient(64, 8, 4, 64, 8, 64); grd.addColorStop(0, 'rgba(255,255,255,0.6)'); grd.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = grd; g.fillRect(0, 0, 128, 64); }, false), color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     spill.rotation.x = -Math.PI / 2;
     spill.position.set(x, 0.008, 1.35);
     scene.add(spill);

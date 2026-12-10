@@ -1,7 +1,7 @@
 // All audio is synthesized at runtime with WebAudio (original, no samples): SFX voices,
 // spatialised with HRTF panners at the hit position, and a small synthwave music loop.
 
-export type Sfx = 'throw' | 'grab' | 'can' | 'dent' | 'bottle' | 'target' | 'bullseye' | 'bell' | 'clear' | 'combo' | 'miss' | 'bounce' | 'count' | 'go' | 'click' | 'end' | 'star' | 'teleport' | 'warn';
+export type Sfx = 'throw' | 'grab' | 'can' | 'dent' | 'bottle' | 'quack' | 'target' | 'bullseye' | 'bell' | 'clear' | 'combo' | 'miss' | 'bounce' | 'count' | 'go' | 'click' | 'end' | 'star' | 'teleport' | 'warn';
 
 interface Pos { x: number; y: number; z: number }
 
@@ -159,6 +159,19 @@ export class AudioEngine {
         this.hiss(d, t, 0.04, 0.5 * k, 'highpass', 2500);
         this.hiss(d, t + 0.01, 0.45, 0.22 * k, 'bandpass', 6000, 3000, 2);
         for (let i = 0; i < 7; i++) this.tone(d, 'sine', 2400 + Math.random() * 4200, t + 0.02 + Math.random() * 0.25, 0.08 + Math.random() * 0.12, 0.05 * k);
+        break;
+      }
+      case 'quack': {
+        // Rubber-duck quack: buzzy sawtooth through a vowel-ish band-pass, pitch falling.
+        const ctx = this.ctx!;
+        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), gn = ctx.createGain();
+        o.type = 'sawtooth';
+        const p0 = 520 * pitch * (0.92 + Math.random() * 0.16);
+        o.frequency.setValueAtTime(p0, t); o.frequency.exponentialRampToValueAtTime(p0 * 0.62, t + 0.16);
+        f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(1300, t); f.frequency.exponentialRampToValueAtTime(800, t + 0.16);
+        gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.22 * k, t + 0.015); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(f).connect(gn).connect(d);
+        o.start(t); o.stop(t + 0.2);
         break;
       }
       case 'target':

@@ -102,3 +102,4 @@ table.best td:first-child, table.best th:first-child { text-align: left; }
 .attract #title, .attract .prompt, .attract .station, .attract #eng, .attract .toast, .attract .touchbar { display: none !important; }
 .attract #m-res .actions { display: none; }
 #app canvas { touch-action: none; }
+.prize { text-align: center; margin-top: 6px; color: var(--cyan); font-weight: 800; letter-spacing: 0.04em; text-shadow: 0 0 10px rgba(45, 226, 230, 0.6); }

@@ -167,6 +167,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       } else {
         particles.burst(at, KIND_COLOR[kind], kind === 'bell' ? 60 : kind === 'bullseye' ? 40 : 20, kind === 'bell' ? 3.5 : 2.4, kind === 'bell' ? 0.03 : 0.02);
         audio.play(kind, at);
+        if (kind === 'target' || kind === 'bullseye') audio.play('quack', at, 1, kind === 'bullseye' ? 1.25 : 1);
       }
       if (state === 'tutorial' && tutorial.advance('hit')) tutorialPrompt();
       const before = round.multiplier;
@@ -272,7 +273,12 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     if (!desktopHand.held) return;
     // On desktop the release instant is known exactly: add a sample at the event, so the estimator
     // sees the hand where it was let go rather than where it was at the last rendered frame.
-    desktopHand.track(performance.now() / 1000, desktopHandWorld(handPoint));
+    // Only when the hand moved since that frame and enough time passed, or a near-duplicate sample
+    // would flatten the fitted curve and weaken the throw.
+    const last = desktopHand.history[desktopHand.history.length - 1];
+    const nowS = performance.now() / 1000;
+    desktopHandWorld(handPoint);
+    if (last && nowS - last.t > 0.006 && Math.hypot(handPoint.x - last.p.x, handPoint.y - last.p.y, handPoint.z - last.p.z) > 1e-4) desktopHand.track(nowS, handPoint);
     const ball = desktopHand.held as Ball;
     throwFrom(desktopHand, -1, DESKTOP_GAIN);
     if (ball.state !== 'tray' && ball.body.type === CANNON.Body.DYNAMIC) {
@@ -734,7 +740,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     const ball = gallery.trayBall(s);
     if (!ball) return;
     const from = fromCamera ? camera.localToWorld(new THREE.Vector3(0.18, -0.12, -0.45)) : new THREE.Vector3(STATIONS[s].pad.x + 0.15, 1.5, STATIONS[s].pad.z - 0.5);
-    const T = 0.5 + botRng() * 0.12;
+    const T = 0.38 + botRng() * 0.1; // brisk, flat-ish throws like a confident player
     const to = fixed ?? botTarget(s, T);
     to.x += gaussian(botRng) * aimSigma; to.y += gaussian(botRng) * aimSigma;
     const v = launchVelocity(from, to, to.z < -5 ? 0.95 : T);
@@ -939,6 +945,18 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
     startTutorial,
     endRound,
     goStation: (i: number) => goStation(i),
+    /** Review hook: show the in-VR panel on desktop (as it appears in the headset). */
+    previewPanel(which: 'title' | 'results' = 'title') {
+      const prevState = state;
+      const xrProp = Object.getOwnPropertyDescriptor(renderer.xr, 'isPresenting');
+      Object.defineProperty(renderer.xr, 'isPresenting', { value: true, configurable: true });
+      if (which === 'results') state = 'results'; else state = 'title';
+      refreshPanel();
+      if (xrProp) Object.defineProperty(renderer.xr, 'isPresenting', xrProp); else delete (renderer.xr as unknown as Record<string, unknown>).isPresenting;
+      state = prevState;
+      panel.mesh.visible = true;
+      yaw = 0; pitch = -0.12;
+    },
     /** Test hook: point the desktop camera (radians). */
     look(y: number, p: number) { yaw = y; pitch = p; },
     /** Test hook: skip the countdown. */
@@ -948,7 +966,7 @@ async function boot(ui: UI, settings: Settings, audio: AudioEngine): Promise<voi
       const n = gallery.balls.filter((b) => b.station === station && b.state === 'tray').length;
       if (!n) return false;
       const c = STATIONS[0].cans!.shelf;
-      botThrow(station, 0, true, center && station === 0 ? new THREE.Vector3(c.x, c.y + 0.1, c.z) : undefined);
+      botThrow(station, 0, true, center && station === 0 ? new THREE.Vector3(c.x, c.y + 0.3, c.z) : undefined);
       return true;
     },
   };

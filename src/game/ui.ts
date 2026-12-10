@@ -111,6 +111,7 @@ const html = `
   <div class="stars" id="r-stars"><span>★</span><span>★</span><span>★</span></div>
   <div class="score-big" id="r-score">0</div>
   <div class="newbest" id="r-new" hidden>NEW BEST!</div>
+  <div class="prize" id="r-prize"></div>
   <div class="res-grid">
     <div><b id="r-acc">0%</b><span>accuracy</span></div>
     <div><b id="r-combo">0</b><span>best combo</span></div>
@@ -242,6 +243,7 @@ export class UI {
     $('r-ducks').textContent = `${r.hits.target + r.hits.bullseye} (${r.hits.bullseye})`;
     $('r-bell').textContent = String(r.hits.bell);
     $('r-new').hidden = !newBest;
+    $('r-prize').textContent = ['No prize this time. One more go?', 'You win: a rubber duck keychain!', 'You win: a medium plush bear!', 'You win: the GIANT plush bear!'][r.stars];
     const stars = [...$('r-stars').children] as HTMLElement[];
     stars.forEach((s) => s.classList.remove('on'));
     for (let i = 0; i < r.stars; i++) setTimeout(() => { stars[i].classList.add('on'); onStar(i); }, 450 + i * 380);

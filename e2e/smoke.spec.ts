@@ -48,6 +48,8 @@ test('desktop: hold to grab a ball, flick up and release to throw', async ({ pag
       await new Promise((r) => requestAnimationFrame(r));
       window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 }));
     }
+    window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 }));
+    await new Promise((r) => setTimeout(r, 8));
     window.dispatchEvent(new MouseEvent('mouseup', { button: 0 }));
   });
   await page.waitForTimeout(300);
@@ -69,6 +71,8 @@ test('first Play runs the tutorial: grab, throw, hit, move, then the round start
   expect((await g(page)).tutorial).toBe('throw');
   await page.evaluate(async () => {
     for (let i = 0; i < 10; i++) { await new Promise((r) => requestAnimationFrame(r)); window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 })); }
+    window.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -45 }));
+    await new Promise((r) => setTimeout(r, 8));
     window.dispatchEvent(new MouseEvent('mouseup', { button: 0 }));
   });
   expect((await g(page)).tutorial).toBe('hit');

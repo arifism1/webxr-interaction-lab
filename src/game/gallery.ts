@@ -41,6 +41,7 @@ export class Gallery {
   private clearTimer = -1;
   private rebuildTimer = -1;
   private readonly ducks: Duck[] = [];
+  private readonly ballMesh: THREE.InstancedMesh;
   private readonly bottleHomes: P3[];
   private readonly bottleMesh: THREE.InstancedMesh;
   private readonly bottleBodies: CANNON.Body[] = [];
@@ -73,10 +74,10 @@ export class Gallery {
     STATIONS.forEach((s, si) => {
       for (let k = 0; k < BALLS_PER_TRAY; k++) {
         const slot = new THREE.Vector3(s.tray.x - 0.18 + k * 0.09, s.tray.y + BALL_RADIUS + 0.012, s.tray.z);
+        // Logic/raycast proxy only: all balls draw through one InstancedMesh.
         const mesh = new THREE.Mesh(ballGeo, ballMat);
-        mesh.castShadow = shadows;
         mesh.position.copy(slot);
-        scene.add(mesh);
+        mesh.updateMatrixWorld();
         const body = new CANNON.Body({ mass: 0.15, shape: new CANNON.Sphere(BALL_RADIUS), linearDamping: 0, angularDamping: 0.3, type: CANNON.Body.KINEMATIC });
         body.position.set(slot.x, slot.y, slot.z);
         world.addBody(body);
@@ -89,6 +90,12 @@ export class Gallery {
         this.balls.push(ball);
       }
     });
+
+    this.ballMesh = new THREE.InstancedMesh(ballGeo, ballMat, this.balls.length);
+    this.ballMesh.castShadow = shadows;
+    this.ballMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.ballMesh.frustumCulled = false;
+    scene.add(this.ballMesh);
 
     // ---------- cans ----------
     const stack = CANS;
@@ -112,7 +119,7 @@ export class Gallery {
     const canColors = [NEON.pink, NEON.cyan, NEON.yellow, NEON.orange, '#ff5e5b', NEON.purple].map((c) => new THREE.Color(c));
     this.canHomes.forEach((_, i) => {
       this.canMesh.setColorAt(i, canColors[i % canColors.length]);
-      const body = new CANNON.Body({ mass: 0.06, shape: new CANNON.Cylinder(stack.canRadius, stack.canRadius, stack.canHeight, 12), angularDamping: 0.1, allowSleep: true, sleepSpeedLimit: 0.08, sleepTimeLimit: 0.4 });
+      const body = new CANNON.Body({ mass: 0.035, shape: new CANNON.Cylinder(stack.canRadius, stack.canRadius, stack.canHeight, 12), angularDamping: 0.1, allowSleep: true, sleepSpeedLimit: 0.08, sleepTimeLimit: 0.4 });
       body.addEventListener('collide', (e: { contact: CANNON.ContactEquation }) => {
         const sp = Math.abs(e.contact.getImpactVelocityAlongNormal());
         if (sp > 0.8 && this.time - this.lastClank > 0.04) {
@@ -273,12 +280,15 @@ export class Gallery {
 
   update(dt: number): void {
     this.time += dt;
-    // Balls: sync meshes, hit tests, return to tray.
+    // Balls: sync proxies and instances, hit tests, return to tray.
+    let bi = 0;
     for (const b of this.balls) {
       const p = b.body.position;
       b.mesh.position.set(p.x, p.y, p.z);
       b.mesh.quaternion.set(b.body.quaternion.x, b.body.quaternion.y, b.body.quaternion.z, b.body.quaternion.w);
       if (b.pop < 1) { b.pop = Math.min(1, b.pop + dt * 4); const s = 1 - (1 - b.pop) ** 3; b.mesh.scale.setScalar(Math.max(0.01, s)); } else b.mesh.scale.setScalar(1);
+      b.mesh.updateMatrixWorld();
+      this.ballMesh.setMatrixAt(bi++, b.mesh.matrixWorld);
       if (b.held && b.state !== 'held') b.state = 'held';
       if (!b.held && b.state === 'held') { b.state = 'flight'; b.thrownAt = this.time; }
       if (b.state === 'flight') {
@@ -291,6 +301,7 @@ export class Gallery {
       }
       b.prev.set(p.x, p.y, p.z);
     }
+    this.ballMesh.instanceMatrix.needsUpdate = true;
     // Cans.
     const stack = CANS;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s1 = new THREE.Vector3(1, 1, 1);
