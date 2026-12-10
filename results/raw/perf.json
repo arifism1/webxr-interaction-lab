@@ -1,0 +1,1068 @@
+{
+ "bench": "perf",
+ "quick": false,
+ "meta": {
+  "cpu": "Apple M2",
+  "cores": 8,
+  "loadavg": [
+   3.203125,
+   3.81884765625,
+   3.83447265625
+  ],
+  "gitSha": "108a378",
+  "node": "v24.22.3",
+  "platform": "darwin-arm64",
+  "startedAt": "2026-12-10T06:51:29.489Z"
+ },
+ "elapsedMs": 29644.398542000003,
+ "launch": {
+  "config": "headless-shell",
+  "headless": true,
+  "channel": null,
+  "args": [
+   "--disable-gpu-vsync",
+   "--disable-frame-rate-limit",
+   "--ignore-gpu-blocklist",
+   "--enable-gpu"
+  ],
+  "probes": [
+   {
+    "config": "headless-shell",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+   }
+  ]
+ },
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+ "software": false,
+ "config": {
+  "seeds": [
+   1,
+   2,
+   3,
+   101,
+   102,
+   103
+  ],
+  "frames": 300,
+  "dynamics": [
+   0,
+   50
+  ],
+  "modes": [
+   "plain",
+   "instanced",
+   "merged"
+  ],
+  "budgetMs": 13.88888888888889
+ },
+ "rows": [
+  {
+   "mode": "instanced",
+   "seed": 1,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.099665551839465,
+   "frameMsP95": 1.3000000000000114,
+   "renderCpuMsMean": 0.037333333355685075,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.034000000019247335,
+   "syncMsMean": 1.0500000000062089,
+   "syncMsP95": 1.2000000001862645,
+   "updateMsMean": 0.0003333333320915699,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 1,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.574581939799331,
+   "frameMsP95": 2.799999999999983,
+   "renderCpuMsMean": 0.03633333333147069,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.0336666666654249,
+   "syncMsMean": 1.5149999999906867,
+   "syncMsP95": 2.7000000001862645,
+   "updateMsMean": 0,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 1,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 211,
+   "trianglesMax": 26862,
+   "frameMsMean": 2.035451505016722,
+   "frameMsP95": 5.600000000000023,
+   "renderCpuMsMean": 0.3056666666579743,
+   "renderCpuMsP95": 0.40000000037252903,
+   "submitMsMean": 0.3016666666511446,
+   "syncMsMean": 1.9736666666499028,
+   "syncMsP95": 5.5,
+   "updateMsMean": 0.0006666666672875484,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 1,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.1096989966555184,
+   "frameMsP95": 1.3000000000000114,
+   "renderCpuMsMean": 0.04166666667287548,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.040000000009313225,
+   "syncMsMean": 1.0503333333383005,
+   "syncMsP95": 1.2000000001862645,
+   "updateMsMean": 0.010666666654869913,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 1,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.1384615384615384,
+   "frameMsP95": 1.5,
+   "renderCpuMsMean": 0.04233333332153658,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.038999999991307654,
+   "syncMsMean": 1.0689999999913076,
+   "syncMsP95": 1.400000000372529,
+   "updateMsMean": 0.01833333333954215,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 1,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 211,
+   "trianglesMax": 26862,
+   "frameMsMean": 1.4441471571906352,
+   "frameMsP95": 1.8999999999999773,
+   "renderCpuMsMean": 0.2916666666418314,
+   "renderCpuMsP95": 0.40000000037252903,
+   "submitMsMean": 0.28866666664369406,
+   "syncMsMean": 1.3803333333103607,
+   "syncMsP95": 1.7999999998137355,
+   "updateMsMean": 0.002999999998137355,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 2,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.103010033444816,
+   "frameMsP95": 1.299999999999983,
+   "renderCpuMsMean": 0.0336666666654249,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.030666666661078732,
+   "syncMsMean": 1.0530000000043462,
+   "syncMsP95": 1.2000000001862645,
+   "updateMsMean": 0.0009999999993791182,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 2,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 214,
+   "trianglesMax": 26634,
+   "frameMsMean": 1.6588628762541804,
+   "frameMsP95": 3.5,
+   "renderCpuMsMean": 0.2946666666461776,
+   "renderCpuMsP95": 0.40000000037252903,
+   "submitMsMean": 0.2903333333165695,
+   "syncMsMean": 1.6030000000012417,
+   "syncMsP95": 3.2999999998137355,
+   "updateMsMean": 0.0003333333320915699,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 2,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.7076923076923076,
+   "frameMsP95": 3.900000000000034,
+   "renderCpuMsMean": 0.047333333330849804,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.04266666667535901,
+   "syncMsMean": 1.6343333333109815,
+   "syncMsP95": 3.7999999998137355,
+   "updateMsMean": 0.0003333333351959785,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 2,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.145819397993311,
+   "frameMsP95": 1.5,
+   "renderCpuMsMean": 0.043000000019868215,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.03866666669026017,
+   "syncMsMean": 1.0793333333327124,
+   "syncMsP95": 1.5,
+   "updateMsMean": 0.017666666681567827,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 2,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 214,
+   "trianglesMax": 26634,
+   "frameMsMean": 2.2093645484949835,
+   "frameMsP95": 4.899999999999977,
+   "renderCpuMsMean": 0.45566666665176553,
+   "renderCpuMsP95": 1.2000000001862645,
+   "submitMsMean": 0.45166666665424904,
+   "syncMsMean": 2.125333333325883,
+   "syncMsP95": 4.599999999627471,
+   "updateMsMean": 0.003999999994412065,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 2,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.2214046822742475,
+   "frameMsP95": 1.6000000000000227,
+   "renderCpuMsMean": 0.05333333330539366,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.04933333330787718,
+   "syncMsMean": 1.1486666666219632,
+   "syncMsP95": 1.5,
+   "updateMsMean": 0.012333333333954215,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 3,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 204,
+   "trianglesMax": 25626,
+   "frameMsMean": 2.091973244147157,
+   "frameMsP95": 4.7999999999999545,
+   "renderCpuMsMean": 0.3736666666685293,
+   "renderCpuMsP95": 0.5,
+   "submitMsMean": 0.36966666668032605,
+   "syncMsMean": 2.0123333333587894,
+   "syncMsP95": 4.7000000001862645,
+   "updateMsMean": 0.0003333333351959785,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 3,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.8414715719063546,
+   "frameMsP95": 2.2000000000000455,
+   "renderCpuMsMean": 0.14266666667535902,
+   "renderCpuMsP95": 0.20000000018626451,
+   "submitMsMean": 0.13533333332898717,
+   "syncMsMean": 1.6076666666660457,
+   "syncMsP95": 1.8999999994412065,
+   "updateMsMean": 0,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 3,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.2414715719063545,
+   "frameMsP95": 1.6999999999999318,
+   "renderCpuMsMean": 0.039333333326503635,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.035,
+   "syncMsMean": 1.184666666664804,
+   "syncMsP95": 1.599999999627471,
+   "updateMsMean": 0.0003333333351959785,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 3,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 204,
+   "trianglesMax": 25566,
+   "frameMsMean": 1.9384615384615382,
+   "frameMsP95": 3.5,
+   "renderCpuMsMean": 0.3816666666480402,
+   "renderCpuMsP95": 0.5,
+   "submitMsMean": 0.37866666665300724,
+   "syncMsMean": 1.8663333333097398,
+   "syncMsP95": 3.3999999994412065,
+   "updateMsMean": 0.0009999999993791182,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 3,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.759866220735786,
+   "frameMsP95": 2.3999999999999773,
+   "renderCpuMsMean": 0.12799999999813735,
+   "renderCpuMsP95": 0.20000000018626451,
+   "submitMsMean": 0.12000000001241763,
+   "syncMsMean": 1.5456666666517656,
+   "syncMsP95": 2,
+   "updateMsMean": 0.018333333333333333,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 3,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.2337792642140468,
+   "frameMsP95": 1.7000000000000455,
+   "renderCpuMsMean": 0.060333333347613614,
+   "renderCpuMsP95": 0.19999999925494194,
+   "submitMsMean": 0.05566666667660077,
+   "syncMsMean": 1.1496666666523865,
+   "syncMsP95": 1.599999999627471,
+   "updateMsMean": 0.02366666667163372,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 101,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 2.336789297658863,
+   "frameMsP95": 5.899999999999977,
+   "renderCpuMsMean": 0.09000000000931323,
+   "renderCpuMsP95": 0.2999999998137355,
+   "submitMsMean": 0.08433333333892126,
+   "syncMsMean": 2.184666666680326,
+   "syncMsP95": 5.7999999998137355,
+   "updateMsMean": 0.0006666666672875484,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 101,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 201,
+   "trianglesMax": 25614,
+   "frameMsMean": 2.460200668896321,
+   "frameMsP95": 5.899999999999977,
+   "renderCpuMsMean": 0.5019999999987582,
+   "renderCpuMsP95": 1,
+   "submitMsMean": 0.4973333333308498,
+   "syncMsMean": 2.337999999995033,
+   "syncMsP95": 5.699999999254942,
+   "updateMsMean": 0,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 101,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.7270903010033445,
+   "frameMsP95": 2.8999999999999773,
+   "renderCpuMsMean": 0.1096666666213423,
+   "renderCpuMsP95": 0.20000000018626451,
+   "submitMsMean": 0.10033333330104749,
+   "syncMsMean": 1.5646666666554907,
+   "syncMsP95": 2.6000000005587935,
+   "updateMsMean": 0.0003333333320915699,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 101,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.593645484949833,
+   "frameMsP95": 3.2000000000000455,
+   "renderCpuMsMean": 0.0629999999795109,
+   "renderCpuMsP95": 0.20000000018626451,
+   "submitMsMean": 0.05799999998261531,
+   "syncMsMean": 1.498666666649903,
+   "syncMsP95": 3,
+   "updateMsMean": 0.020666666692122818,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 101,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 201,
+   "trianglesMax": 25602,
+   "frameMsMean": 1.9856187290969898,
+   "frameMsP95": 3.5,
+   "renderCpuMsMean": 0.44266666666294135,
+   "renderCpuMsP95": 0.900000000372529,
+   "submitMsMean": 0.437000000004967,
+   "syncMsMean": 1.8660000000024834,
+   "syncMsP95": 3.099999999627471,
+   "updateMsMean": 0.004000000000620882,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 101,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.6899665551839465,
+   "frameMsP95": 2.6000000000000227,
+   "renderCpuMsMean": 0.09566666668901841,
+   "renderCpuMsP95": 0.20000000018626451,
+   "submitMsMean": 0.08766666668156783,
+   "syncMsMean": 1.5486666666902602,
+   "syncMsP95": 2.2999999998137355,
+   "updateMsMean": 0.0159999999931703,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 102,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 205,
+   "trianglesMax": 30030,
+   "frameMsMean": 1.6832775919732441,
+   "frameMsP95": 2.7000000000000455,
+   "renderCpuMsMean": 0.42533333331967393,
+   "renderCpuMsP95": 0.8000000007450581,
+   "submitMsMean": 0.4173333333339542,
+   "syncMsMean": 1.6063333333407839,
+   "syncMsP95": 2.599999999627471,
+   "updateMsMean": 0.0003333333351959785,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 102,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.1331103678929766,
+   "frameMsP95": 1.3000000000000114,
+   "renderCpuMsMean": 0.045666666673496364,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.04033333333830039,
+   "syncMsMean": 1.0763333333252618,
+   "syncMsP95": 1.2000000001862645,
+   "updateMsMean": 0.0006666666672875484,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 102,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.6722408026755853,
+   "frameMsP95": 2,
+   "renderCpuMsMean": 0.0563333333004266,
+   "renderCpuMsP95": 0.20000000018626451,
+   "submitMsMean": 0.050666666633139054,
+   "syncMsMean": 1.5876666666629413,
+   "syncMsP95": 1.800000000745058,
+   "updateMsMean": 0.000666666670391957,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 102,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 205,
+   "trianglesMax": 30030,
+   "frameMsMean": 2.333110367892976,
+   "frameMsP95": 3.6000000000000227,
+   "renderCpuMsMean": 0.5486666666747382,
+   "renderCpuMsP95": 1,
+   "submitMsMean": 0.5436666666716338,
+   "syncMsMean": 2.181000000008692,
+   "syncMsP95": 3.2999999998137355,
+   "updateMsMean": 0.01000000000310441,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 102,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.6615384615384619,
+   "frameMsP95": 2.6000000000000227,
+   "renderCpuMsMean": 0.10566666667970519,
+   "renderCpuMsP95": 0.20000000018626451,
+   "submitMsMean": 0.09966666668343048,
+   "syncMsMean": 1.4976666666939855,
+   "syncMsP95": 2.2000000001862645,
+   "updateMsMean": 0.01699999998944501,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 102,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.173913043478261,
+   "frameMsP95": 1.400000000000034,
+   "renderCpuMsMean": 0.05366666667163372,
+   "renderCpuMsP95": 0.20000000018626451,
+   "submitMsMean": 0.04733333333395422,
+   "syncMsMean": 1.0986666666499028,
+   "syncMsP95": 1.2999999998137355,
+   "updateMsMean": 0.020333333335195977,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 103,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.7745819397993308,
+   "frameMsP95": 2.8999999999999773,
+   "renderCpuMsMean": 0.0839999999664724,
+   "renderCpuMsP95": 0.2999999998137355,
+   "submitMsMean": 0.07666666663251817,
+   "syncMsMean": 1.6416666666418314,
+   "syncMsP95": 2.5,
+   "updateMsMean": 0.0003333333351959785,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 103,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.6705685618729096,
+   "frameMsP95": 3.5,
+   "renderCpuMsMean": 0.10866666667784254,
+   "renderCpuMsP95": 0.2999999998137355,
+   "submitMsMean": 0.10000000001241763,
+   "syncMsMean": 1.50966666663376,
+   "syncMsP95": 3,
+   "updateMsMean": 0.0003333333351959785,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 103,
+   "frames": 300,
+   "dynamic": 0,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 200,
+   "trianglesMax": 26802,
+   "frameMsMean": 1.9046822742474916,
+   "frameMsP95": 3.7000000000000455,
+   "renderCpuMsMean": 0.4806666666797052,
+   "renderCpuMsP95": 1.099999999627471,
+   "submitMsMean": 0.4756666666921228,
+   "syncMsMean": 1.8113333333469928,
+   "syncMsP95": 3.5,
+   "updateMsMean": 0,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "instanced",
+   "seed": 103,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.1193979933110367,
+   "frameMsP95": 1.3000000000000114,
+   "renderCpuMsMean": 0.04699999998013178,
+   "renderCpuMsP95": 0.10000000055879354,
+   "submitMsMean": 0.04399999998509884,
+   "syncMsMean": 1.0530000000012418,
+   "syncMsP95": 1.2000000001862645,
+   "updateMsMean": 0.0069999999987582365,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "merged",
+   "seed": 103,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 5,
+   "trianglesMax": 63502,
+   "frameMsMean": 1.8137123745819397,
+   "frameMsP95": 2.8999999999999773,
+   "renderCpuMsMean": 0.0926666666318973,
+   "renderCpuMsP95": 0.2999999998137355,
+   "submitMsMean": 0.08799999996088445,
+   "syncMsMean": 1.6513333333066353,
+   "syncMsP95": 2.5,
+   "updateMsMean": 0.032000000004967055,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  {
+   "mode": "plain",
+   "seed": 103,
+   "frames": 300,
+   "dynamic": 50,
+   "props": 500,
+   "geometryTypes": 4,
+   "drawCallsMax": 200,
+   "trianglesMax": 26802,
+   "frameMsMean": 2.1872909698996654,
+   "frameMsP95": 2.900000000000034,
+   "renderCpuMsMean": 0.558333333361273,
+   "renderCpuMsP95": 0.7999999998137355,
+   "submitMsMean": 0.5526666666939855,
+   "syncMsMean": 2.0283333333643774,
+   "syncMsP95": 2.7000000001862645,
+   "updateMsMean": 0.004666666664804022,
+   "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)"
+   },
+   "dpr": 1,
+   "size": [
+    1280,
+    720
+   ],
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  }
+ ]
+}
